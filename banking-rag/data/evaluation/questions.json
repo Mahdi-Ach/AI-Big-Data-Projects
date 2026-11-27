@@ -1,0 +1,80 @@
+
+[
+  {
+    "id": 1,
+    "question": "Combien coûte le Compte Essentiel par mois ?",
+    "expected_answer": "1,50 EUR par mois",
+    "relevant_sources": [
+  {
+    "source": "tarifs_particuliers_2025.pdf",
+    "page": 1,
+    "match_text": "Compte : Compte Essentiel"
+  }
+],
+    "should_answer": true,
+    "expected_status": "expired"
+  },
+  {
+    "id": 2,
+    "question": "Combien coûte le Compte Premium par mois ?",
+    "expected_answer": "17,50 EUR par mois",
+    "relevant_sources": [
+  {
+    "source": "tarifs_particuliers_2025.pdf",
+    "page": 1,
+    "match_text": "Compte : Compte Premium"
+  }
+],
+    "should_answer": true,
+    "expected_status": "expired"
+  },
+  {
+    "id": 3,
+    "question": "Combien coûte un virement SEPA en ligne classique ?",
+    "expected_answer": "Gratuit",
+    "relevant_sources": [
+  {
+    "source": "tarifs_particuliers_2025.pdf",
+    "page": 2,
+    "match_text": "Virement SEPA classique en ligne"
+  }
+],
+    "should_answer": true,
+    "expected_status": "expired"
+  },
+  {
+    "id": 4,
+    "question": "Combien coûte une opposition sur carte bancaire ?",
+    "expected_answer": "Gratuit",
+    "relevant_sources": [
+  {
+    "source": "tarifs_particuliers_2025.pdf",
+    "page": 1,
+    "match_text": "Opposition gratuite"
+  },
+  {
+    "source": "tarifs_particuliers_2025.pdf",
+    "page": 2,
+    "match_text": "Opposition sur carte perdue ou volee"
+  }
+],
+    "should_answer": true,
+    "expected_status": "expired"
+  },
+  {
+    "id": 5,
+    "question": "Quel est le taux d'intérêt du crédit immobilier ?",
+    "expected_answer": null,
+    "relevant_sources": [],
+    "should_answer": false,
+    "expected_status": null
+  },
+  {
+    "id": 6,
+    "question": "Quel est le montant maximum d'un crédit immobilier ?",
+    "expected_answer": null,
+    "relevant_sources": [],
+    "should_answer": false,
+    "expected_status": null
+  }
+]
