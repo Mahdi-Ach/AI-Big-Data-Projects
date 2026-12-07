@@ -10,6 +10,7 @@ description = "Banking Knowledge Assistant powered by Retrieval-Augmented Genera
 requires-python = ">=3.12"
 dependencies = [
     "fastapi",
+    "httpx",
     "uvicorn[standard]",
     "pydantic",
     "pydantic-settings",
@@ -26,7 +27,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "httpx",
     "ruff",
     "mypy",
 ]
@@ -49,3 +49,7 @@ python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+exclude = ["tests*", "migrations*"]
