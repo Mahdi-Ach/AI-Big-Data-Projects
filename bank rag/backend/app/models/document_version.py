@@ -19,6 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
+    from app.models.chunk import Chunk
     from app.models.document import Document
 
 
@@ -98,4 +99,9 @@ class DocumentVersion(Base):
 
     document: Mapped["Document"] = relationship(
         back_populates="versions",
+    )
+
+    chunks: Mapped[list["Chunk"]] = relationship(
+        back_populates="document_version",
+        cascade="all, delete-orphan",
     )
