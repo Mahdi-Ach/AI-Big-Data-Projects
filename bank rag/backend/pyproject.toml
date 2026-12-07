@@ -13,6 +13,10 @@ dependencies = [
     "uvicorn[standard]",
     "pydantic",
     "pydantic-settings",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "pgvector",
+    "alembic",
 ]
 
 [project.optional-dependencies]
