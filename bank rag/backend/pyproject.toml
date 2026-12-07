@@ -20,6 +20,9 @@ dependencies = [
     "PyMuPDF",
     "transformers",
     "sentencepiece",
+    "transformers",
+    "sentencepiece",
+    "sentence-transformers",
 ]
 
 [project.optional-dependencies]
