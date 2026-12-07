@@ -1,5 +1,5 @@
-﻿import tempfile
-from datetime import datetime, timezone
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -59,9 +59,7 @@ def main() -> None:
                     title=title,
                     category="tariffs",
                     language="fr",
-                    effective_from=datetime(
-                        2026, 1, 1, tzinfo=timezone.utc
-                    ),
+                    effective_from=datetime(2026, 1, 1, tzinfo=UTC),
                 )
                 document_id = result.document_id
 
