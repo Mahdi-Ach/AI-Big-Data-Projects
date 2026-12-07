@@ -20,8 +20,6 @@ dependencies = [
     "PyMuPDF",
     "transformers",
     "sentencepiece",
-    "transformers",
-    "sentencepiece",
     "sentence-transformers",
 ]
 
@@ -50,3 +48,4 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
+
