@@ -12,7 +12,7 @@ from app.schemas.generation import (
 
 ABSTENTION_MESSAGE = (
     "Je ne dispose pas d'informations suffisantes dans les documents "
-    "disponibles pour r?pondre ? cette question."
+    "disponibles pour répondre à cette question."
 )
 
 

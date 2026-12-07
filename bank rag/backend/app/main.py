@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.v1.chat import router as chat_router
 from app.core.config import settings
 
 app = FastAPI(
@@ -8,6 +9,9 @@ app = FastAPI(
     version=settings.APP_VERSION,
     debug=settings.DEBUG,
 )
+
+
+app.include_router(chat_router)
 
 
 @app.get("/", tags=["Health"])
