@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
@@ -11,9 +12,10 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    column,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -38,6 +40,27 @@ class DocumentVersion(Base):
             "document_id",
             "version_number",
             name="uq_document_versions_document_id_version_number",
+        ),
+        CheckConstraint(
+            "version_number > 0",
+            name="version_number_positive",
+        ),
+        CheckConstraint(
+            "effective_until IS NULL OR effective_until > effective_from",
+            name="effective_dates_valid",
+        ),
+        ExcludeConstraint(
+            ("document_id", "="),
+            (
+                func.tstzrange(
+                    column("effective_from"),
+                    column("effective_until"),
+                    "[)",
+                ),
+                "&&",
+            ),
+            using="gist",
+            name="ex_document_versions_no_overlapping_periods",
         ),
         Index("ix_document_versions_effective_dates", "effective_from", "effective_until"),
         Index("ix_document_versions_ingestion_status", "ingestion_status"),
@@ -86,7 +109,11 @@ class DocumentVersion(Base):
     )
 
     ingestion_status: Mapped[IngestionStatus] = mapped_column(
-        Enum(IngestionStatus, name="ingestion_status"),
+        Enum(
+            IngestionStatus,
+            name="ingestion_status",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
         default=IngestionStatus.PENDING,
         nullable=False,
     )
