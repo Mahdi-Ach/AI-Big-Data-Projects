@@ -18,6 +18,8 @@ dependencies = [
     "pgvector",
     "alembic",
     "PyMuPDF",
+    "transformers",
+    "sentencepiece",
 ]
 
 [project.optional-dependencies]
