@@ -1,0 +1,243 @@
+{
+  "dataset_name": "BNP Paribas - Conditions et tarifs particuliers 2026",
+  "document_id": "44b414d9-791c-444e-af1c-b344b1240dbf",
+  "version_id": "a168bc27-2c10-407d-94bf-f361f4ac62d8",
+  "bank_name": "BNP Paribas",
+  "language": "fr",
+  "effective_from": "2026-01-01",
+  "source_url": "https://mabanque.bnpparibas/content/dam/mabanque/rsc/contrib/pdf/conditions-et-tarifs/PV37407_Tarifs_Part_Janvier_2026.pdf",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "Quel est le tarif mensuel de tenue de compte actif pour un résident en France ?",
+      "expected_answer": "2,60 € par mois.",
+      "relevant_chunk_ids": [
+        "a68977f8-c7b3-4f74-aea8-6de0539f34af"
+      ],
+      "expected_pages": [
+        4
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q02",
+      "question": "Combien coûte la tenue d'un compte actif pour un non-résident de l'Union européenne ou d'un pays EAI ?",
+      "expected_answer": "10 € par mois.",
+      "relevant_chunk_ids": [
+        "a68977f8-c7b3-4f74-aea8-6de0539f34af"
+      ],
+      "expected_pages": [
+        4
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q03",
+      "question": "La tenue de compte est-elle gratuite pour les clients de moins de 25 ans ?",
+      "expected_answer": "Oui, la tenue de compte est gratuite pour les clients âgés de moins de 25 ans.",
+      "relevant_chunk_ids": [
+        "a68977f8-c7b3-4f74-aea8-6de0539f34af"
+      ],
+      "expected_pages": [
+        4
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q04",
+      "question": "Quels sont les frais annuels de tenue d'un compte inactif ?",
+      "expected_answer": "30 € par an et par compte de dépôt.",
+      "relevant_chunk_ids": [
+        "e1ca8094-f385-476c-9a08-ab385f9534e6"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q05",
+      "question": "Le versement d'espèces en agence est-il payant ?",
+      "expected_answer": "Non, le versement d'espèces en agence est gratuit.",
+      "relevant_chunk_ids": [
+        "e1ca8094-f385-476c-9a08-ab385f9534e6"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q06",
+      "question": "Combien coûte un duplicata de relevé de compte ?",
+      "expected_answer": "13,50 €.",
+      "relevant_chunk_ids": [
+        "e1ca8094-f385-476c-9a08-ab385f9534e6"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q07",
+      "question": "L'abonnement à l'application Mes Comptes est-il payant ?",
+      "expected_answer": "Non, l'abonnement à l'application Mes Comptes est gratuit.",
+      "relevant_chunk_ids": [
+        "1742546e-a856-4868-ba24-7d07116d62ab"
+      ],
+      "expected_pages": [
+        6
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q08",
+      "question": "Quel est le prix mensuel du forfait Alerte SMS standard ?",
+      "expected_answer": "2 € par mois.",
+      "relevant_chunk_ids": [
+        "1742546e-a856-4868-ba24-7d07116d62ab"
+      ],
+      "expected_pages": [
+        6
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q09",
+      "question": "Quelle est la cotisation annuelle d'une carte Visa Classic ?",
+      "expected_answer": "49,50 € par an.",
+      "relevant_chunk_ids": [
+        "a29e145c-d3c8-49bd-8915-31a54d87403c"
+      ],
+      "expected_pages": [
+        6
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q10",
+      "question": "La réception d'un virement SEPA est-elle facturée ?",
+      "expected_answer": "Non, la réception d'un virement SEPA est gratuite.",
+      "relevant_chunk_ids": [
+        "6c47c961-b5ec-4b06-a083-acd071d8fd6c"
+      ],
+      "expected_pages": [
+        9
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q11",
+      "question": "Quels sont les frais d'une demande de retour de fonds sur un virement SEPA ?",
+      "expected_answer": "15 € par opération.",
+      "relevant_chunk_ids": [
+        "6c47c961-b5ec-4b06-a083-acd071d8fd6c"
+      ],
+      "expected_pages": [
+        9
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q12",
+      "question": "Quelle est la cotisation mensuelle Esprit Libre Formule A avec une Visa Classic pour un client de 25 ans ou plus ?",
+      "expected_answer": "7,05 € par mois.",
+      "relevant_chunk_ids": [
+        "fdb3bd0f-f171-4796-a4cb-6f23c166e228"
+      ],
+      "expected_pages": [
+        14
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q13",
+      "question": "Quel est le montant de la commission d'intervention par opération ?",
+      "expected_answer": "8 € par opération, avec un plafond de 10 opérations par mois.",
+      "relevant_chunk_ids": [
+        "882ae3d3-9f9f-4dd1-b1bc-00ce8c9f0292"
+      ],
+      "expected_pages": [
+        19
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q14",
+      "question": "Combien coûte le rejet d'un chèque de 50 € ou moins pour défaut de provision ?",
+      "expected_answer": "30 €.",
+      "relevant_chunk_ids": [
+        "63000f6c-8a6d-44f9-891a-39f5ead2be58"
+      ],
+      "expected_pages": [
+        19
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q15",
+      "question": "Quels frais sont appliqués au rejet d'un prélèvement SEPA de 15 € pour défaut de provision ?",
+      "expected_answer": "Aucun frais : le rejet d'un prélèvement inférieur à 20 € est gratuit.",
+      "relevant_chunk_ids": [
+        "0742b4d6-0de1-4a36-94a4-9e701764c8d9"
+      ],
+      "expected_pages": [
+        20
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q16",
+      "question": "Quel est le taux nominal annuel indiqué pour le Livret A ?",
+      "expected_answer": "1,70 % net.",
+      "relevant_chunk_ids": [
+        "e8b692f7-952e-46ab-8d5f-c6ebeb25fa83"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q17",
+      "question": "Quel est le prix mensuel de départ de la formule Homiris Confort ?",
+      "expected_answer": "À partir de 22,50 € par mois.",
+      "relevant_chunk_ids": [
+        "cf7f0e6c-b3cc-44bf-bee5-71d5613529b2"
+      ],
+      "expected_pages": [
+        30
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q18",
+      "question": "Quel est le délai maximal annoncé pour répondre à une réclamation complexe nécessitant des recherches ?",
+      "expected_answer": "Deux mois maximum.",
+      "relevant_chunk_ids": [
+        "c20d8c3e-087e-428f-ba2e-c6e5ace3e5c2"
+      ],
+      "expected_pages": [
+        33
+      ],
+      "answerable": true
+    },
+    {
+      "id": "Q19",
+      "question": "Quel est le taux de change appliqué aujourd'hui par BNP Paribas pour une conversion EUR/USD ?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "expected_pages": [],
+      "answerable": false
+    },
+    {
+      "id": "Q20",
+      "question": "Quel est le solde actuel du compte bancaire du client ?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "expected_pages": [],
+      "answerable": false
+    }
+  ]
+}

@@ -40,3 +40,6 @@ Thumbs.db
 # Local datasets and generated data
 /data/raw/
 /data/processed/
+
+# Generated evaluation reports
+/backend/artifacts/
