@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.embeddings.embedding_generator import EmbeddingGenerator
 from app.generation.answer_generator import AnswerGenerator
+from app.retrieval.query_rewriter import build_lexical_query
 from app.retrieval.reranked_search import search_reranked_chunks
 from app.retrieval.reranker import CrossEncoderReranker
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -32,6 +33,7 @@ class ChatService:
             request.question,
             query_embedding,
             reranker=self.reranker,
+            lexical_query=build_lexical_query(request.question),
             top_k=request.top_k,
             candidate_k=request.candidate_k,
             bank_name=request.bank_name,

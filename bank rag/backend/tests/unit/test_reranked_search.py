@@ -66,6 +66,7 @@ def test_search_reranked_chunks_combines_hybrid_and_reranker(
         reranker=reranker,
         top_k=1,
         candidate_k=2,
+        lexical_query="frais OR compte",
         bank_name="Test Bank",
         language="fr",
     )
@@ -77,6 +78,7 @@ def test_search_reranked_chunks_combines_hybrid_and_reranker(
     assert captured["query_embedding"] == [0.1] * 384
     assert captured["kwargs"]["top_k"] == 2
     assert captured["kwargs"]["candidate_k"] == 2
+    assert captured["kwargs"]["lexical_query"] == "frais OR compte"
     assert captured["kwargs"]["bank_name"] == "Test Bank"
     assert captured["kwargs"]["language"] == "fr"
 

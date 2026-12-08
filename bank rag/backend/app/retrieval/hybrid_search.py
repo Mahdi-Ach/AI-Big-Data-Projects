@@ -130,6 +130,7 @@ def search_hybrid_chunks(
     candidate_k: int = 20,
     rrf_k: int = 60,
     embedding_model: str = MODEL_NAME,
+    lexical_query: str | None = None,
     bank_name: str | None = None,
     category: str | None = None,
     language: str | None = None,
@@ -151,7 +152,7 @@ def search_hybrid_chunks(
 
     lexical_results = search_lexical_chunks(
         session,
-        query,
+        lexical_query if lexical_query is not None else query,
         top_k=candidate_k,
         bank_name=bank_name,
         category=category,
