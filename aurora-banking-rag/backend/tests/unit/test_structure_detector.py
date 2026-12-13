@@ -1,0 +1,94 @@
+
+
+from app.ingestion.pdf_extractor import ExtractedPage, ExtractedTable
+from app.ingestion.structure_detector import detect_page_structure
+from app.models.enums import ContentType
+
+
+def test_detect_text_structure() -> None:
+    page = ExtractedPage(
+        page_number=1,
+        text="Les frais de tenue de compte sont gratuits.",
+        tables=[],
+    )
+
+    elements = detect_page_structure(page)
+
+    assert len(elements) == 1
+    assert elements[0].content_type == ContentType.TEXT
+    assert "frais de tenue" in elements[0].content
+
+
+def test_detect_table_structure() -> None:
+    table = ExtractedTable(
+        page_number=1,
+        bbox=(10.0, 20.0, 300.0, 200.0),
+        headers=["Offre", "Tarif"],
+        rows=[["Essentiel", "1,50 EUR"]],
+    )
+    page = ExtractedPage(
+        page_number=1,
+        text="",
+        tables=[table],
+    )
+
+    elements = detect_page_structure(page)
+
+    assert len(elements) == 1
+    assert elements[0].content_type == ContentType.TABLE
+    assert "Essentiel | 1,50 EUR" in elements[0].content
+    assert elements[0].metadata["table_index"] == 0
+
+
+def test_detect_question_answer_structure() -> None:
+    page = ExtractedPage(
+        page_number=1,
+        text=(
+            "Question : Quels sont les frais ?\n"
+            "Réponse : Les frais sont gratuits."
+        ),
+        tables=[],
+    )
+
+    elements = detect_page_structure(page)
+
+    qa_elements = [
+        element
+        for element in elements
+        if element.content_type == ContentType.QA
+    ]
+
+    assert len(qa_elements) == 1
+    assert "Quels sont les frais ?" in qa_elements[0].content
+    assert "Les frais sont gratuits." in qa_elements[0].content
+
+
+def test_detect_mixed_structures() -> None:
+    table = ExtractedTable(
+        page_number=2,
+        bbox=(10.0, 20.0, 300.0, 200.0),
+        headers=["Service", "Prix"],
+        rows=[["Carte Visa", "42 EUR"]],
+    )
+    page = ExtractedPage(
+        page_number=2,
+        text="Les tarifs suivants sont applicables.",
+        tables=[table],
+    )
+
+    elements = detect_page_structure(page)
+
+    content_types = [element.content_type for element in elements]
+
+    assert ContentType.TEXT in content_types
+    assert ContentType.TABLE in content_types
+
+
+def test_empty_page_returns_no_elements() -> None:
+    page = ExtractedPage(
+        page_number=1,
+        text="",
+        tables=[],
+    )
+
+    assert detect_page_structure(page) == []
