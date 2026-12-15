@@ -1,6 +1,4 @@
 
-import uuid
-
 from pydantic import BaseModel, Field
 
 from app.schemas.generation import SourceReference
@@ -10,7 +8,6 @@ class ChatRequest(BaseModel):
     """Request payload for the banking chat endpoint."""
 
     question: str = Field(min_length=1, max_length=2000)
-    bank_id: uuid.UUID
 
 
 class ChatResponse(BaseModel):

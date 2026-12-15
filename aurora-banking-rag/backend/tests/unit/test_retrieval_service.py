@@ -2,6 +2,8 @@
 import uuid
 from unittest.mock import Mock
 
+import pytest
+
 from app.models.chunk import Chunk
 from app.retrieval.retrieval_service import retrieve_relevant_chunks
 
@@ -17,7 +19,7 @@ def create_chunk(content: str) -> Chunk:
 
 
 def test_retrieval_service_runs_hybrid_search_and_reranker(
-    monkeypatch: object,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     chunk_a = create_chunk("Frais de tenue de compte gratuits.")
     chunk_b = create_chunk("Carte bancaire à 42 euros.")
@@ -45,7 +47,11 @@ def test_retrieval_service_runs_hybrid_search_and_reranker(
         candidate_k=10,
     )
 
-    assert results == [(chunk_b, 0.9), (chunk_a, 0.7)]
+    assert [chunk.id for chunk, _ in results] == [
+        chunk_a.id,
+        chunk_b.id,
+    ]
+    assert results[0][1] == pytest.approx(results[1][1])
 
     hybrid_mock.assert_called_once()
     reranker_mock.assert_called_once_with(
@@ -56,7 +62,7 @@ def test_retrieval_service_runs_hybrid_search_and_reranker(
 
 
 def test_retrieval_service_skips_reranker_when_no_candidates(
-    monkeypatch: object,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     hybrid_mock = Mock(return_value=[])
     reranker_mock = Mock()

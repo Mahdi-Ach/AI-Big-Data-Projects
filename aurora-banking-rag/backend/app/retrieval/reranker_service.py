@@ -52,6 +52,23 @@ class RerankerService:
             key=lambda item: item[1],
             reverse=True,
         )[:top_k]
+    def _build_document_context(self, chunk: Chunk) -> str:
+        """Build document-aware text for reranking."""
 
+        document_version = chunk.document_version
+
+        if document_version is None:
+            return chunk.content
+
+        document = document_version.document
+
+        if document is None:
+            return chunk.content
+
+        return (
+            f"Document: {document.title}\n"
+            f"Category: {document.category}\n"
+            f"Content: {chunk.content}"
+        )
 
 reranker_service = RerankerService()

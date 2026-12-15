@@ -1,9 +1,8 @@
-
 import uuid
 from datetime import date
 
 from sqlalchemy import Float, and_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.models.chunk import Chunk
@@ -19,8 +18,10 @@ def search_chunks_by_vector(
     bank_id: uuid.UUID,
     top_k: int = 10,
     as_of: date | None = None,
+    period_start: date | None = None,
+    period_end: date | None = None,
 ) -> list[tuple[Chunk, float]]:
-    """Search relevant chunks using cosine distance and pgvector."""
+    """Search chunks using cosine distance and pgvector."""
 
     if not query_embedding or top_k <= 0:
         return []
@@ -33,6 +34,24 @@ def search_chunks_by_vector(
 
     reference_date = as_of or date.today()
 
+    temporal_filters = (
+        and_(
+            DocumentVersion.effective_from <= period_end,
+            (
+                DocumentVersion.effective_until.is_(None)
+                | (DocumentVersion.effective_until >= period_start)
+            ),
+        )
+        if period_start is not None and period_end is not None
+        else and_(
+            DocumentVersion.effective_from <= reference_date,
+            (
+                DocumentVersion.effective_until.is_(None)
+                | (DocumentVersion.effective_until >= reference_date)
+            ),
+        )
+    )
+
     cosine_distance = ChunkEmbedding.embedding.cosine_distance(
         query_embedding
     )
@@ -41,6 +60,11 @@ def search_chunks_by_vector(
 
     statement = (
         select(Chunk, similarity_score)
+        .options(
+            selectinload(Chunk.document_version).selectinload(
+                DocumentVersion.document
+            )
+        )
         .join(
             ChunkEmbedding,
             Chunk.id == ChunkEmbedding.chunk_id,
@@ -57,11 +81,7 @@ def search_chunks_by_vector(
             and_(
                 Document.bank_id == bank_id,
                 DocumentVersion.status == DocumentStatus.READY,
-                DocumentVersion.effective_from <= reference_date,
-                (
-                    DocumentVersion.effective_until.is_(None)
-                    | (DocumentVersion.effective_until >= reference_date)
-                ),
+                temporal_filters,
                 ChunkEmbedding.model_name == settings.embedding_model,
             )
         )

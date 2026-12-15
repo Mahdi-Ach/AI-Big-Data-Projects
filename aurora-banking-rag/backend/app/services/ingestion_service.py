@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -11,12 +11,14 @@ from app.embeddings.embedding_service import EmbeddingService, embedding_service
 from app.ingestion.chunker import DocumentChunker, IngestionChunk
 from app.ingestion.pdf_extractor import extract_pdf
 from app.ingestion.structure_detector import detect_page_structure
+from app.ingestion.tariff_extractor import TariffExtractor
 from app.models.bank import Bank
 from app.models.chunk import Chunk
 from app.models.chunk_embedding import ChunkEmbedding
 from app.models.document import Document
 from app.models.document_version import DocumentVersion
-from app.models.enums import DocumentStatus
+from app.models.enums import ContentType, DocumentStatus
+from app.models.tariff_information import TariffInformation
 
 
 @dataclass(frozen=True)
@@ -44,7 +46,41 @@ class IngestionService:
             embedding_service_instance or embedding_service
         )
         self.chunker = chunker
+        self.tariff_extractor = TariffExtractor()
 
+
+    @staticmethod
+    def _build_embedding_text(chunk: IngestionChunk) -> str:
+        """Build a contextual representation for semantic embeddings."""
+        parts: list[str] = []
+
+        if chunk.content_type == ContentType.TABLE:
+            parts.append("Type de contenu : tableau")
+
+            section_title = chunk.metadata.get("section_title")
+            if isinstance(section_title, str) and section_title:
+                parts.append(f"Rubrique : {section_title}")
+
+            headers = chunk.metadata.get("headers")
+            if isinstance(headers, list):
+                valid_headers = [
+                    value for value in headers
+                    if isinstance(value, str)
+                ]
+                if valid_headers:
+                    parts.append(
+                        "Colonnes : " + " | ".join(valid_headers)
+                    )
+
+        elif chunk.content_type == ContentType.QA:
+            parts.append("Type de contenu : question-réponse")
+
+        else:
+            parts.append("Type de contenu : texte")
+
+        parts.append(chunk.content)
+
+        return "\n".join(parts)
     @staticmethod
     def _calculate_file_hash(file_path: Path) -> str:
         """Calculate the SHA-256 hash of a PDF."""
@@ -104,6 +140,8 @@ class IngestionService:
         document_version_id: UUID,
         chunks: list[IngestionChunk],
         embeddings: list[list[float]],
+        tariff_effective_from: date | None = None,
+        tariff_effective_until: date | None = None,
     ) -> None:
         """Persist chunks and their corresponding embeddings."""
         if len(chunks) != len(embeddings):
@@ -141,7 +179,39 @@ class IngestionService:
         ]
 
         db.add_all(database_embeddings)
+        tariff_records: list[TariffInformation] = []
 
+        for ingestion_chunk, database_chunk in zip(
+            chunks,
+            database_chunks,
+            strict=True,
+        ):
+            extracted_tariffs = self.tariff_extractor.extract(
+                ingestion_chunk,
+                effective_from=tariff_effective_from,
+                effective_until=tariff_effective_until,
+            )
+
+            for tariff in extracted_tariffs:
+                tariff_records.append(
+                    TariffInformation(
+                        chunk_id=database_chunk.id,
+                        service_key=tariff.service_key,
+                        service_name=tariff.service_name,
+                        value_text=tariff.value_text,
+                        pricing_type=tariff.pricing_type,
+                        amount=tariff.amount,
+                        currency=tariff.currency,
+                        components=tariff.components,
+                        conditions=tariff.conditions,
+                        effective_from=tariff.effective_from,
+                        effective_until=tariff.effective_until,
+                        validity_status=tariff.validity_status,
+                    )
+                )
+
+        if tariff_records:
+            db.add_all(tariff_records)
     def ingest_pdf(
         self,
         db: Session,
@@ -220,6 +290,16 @@ class IngestionService:
             if not pages:
                 raise ValueError("The PDF contains no extractable pages.")
 
+            document_text = "\n".join(
+                block.text
+                for page in pages
+                for block in page.text_blocks
+            )
+
+            tariff_effective_from, tariff_effective_until = (
+                self.tariff_extractor.extract_validity_period(document_text)
+            )
+
             structured_elements = []
             for page in pages:
                 structured_elements.extend(detect_page_structure(page))
@@ -233,7 +313,7 @@ class IngestionService:
                 raise ValueError("No chunks could be generated from the PDF.")
 
             embeddings = self.embedding_service.encode_passages(
-                [chunk.content for chunk in chunks]
+                [self._build_embedding_text(chunk) for chunk in chunks]
             )
 
             self._create_chunks_and_embeddings(
@@ -241,6 +321,8 @@ class IngestionService:
                 document_version_id=document_version.id,
                 chunks=chunks,
                 embeddings=embeddings,
+                tariff_effective_from=tariff_effective_from,
+                tariff_effective_until=tariff_effective_until,
             )
 
             document_version.status = DocumentStatus.READY

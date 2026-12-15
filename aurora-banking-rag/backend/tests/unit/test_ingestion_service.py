@@ -1,6 +1,7 @@
 
 import hashlib
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
@@ -8,7 +9,9 @@ from uuid import uuid4
 import pytest
 
 from app.ingestion.chunker import IngestionChunk
-from app.models.enums import ContentType
+from app.models.chunk import Chunk
+from app.models.enums import ContentType, PricingType, TariffValidityStatus
+from app.models.tariff_information import TariffInformation
 from app.services.ingestion_service import IngestionService
 
 
@@ -193,3 +196,71 @@ def test_embedding_service_is_injected(
     assert service.embedding_service.model_name == (
         "intfloat/multilingual-e5-small"
     )
+def test_persists_structured_tariffs_with_their_source_chunks(
+    service: IngestionService,
+) -> None:
+    table_chunk = IngestionChunk(
+        page_number=1,
+        chunk_index=0,
+        content_type=ContentType.TABLE,
+        content="Tenue de compte : 2,00 EUR",
+        token_count=10,
+        metadata={
+            "headers": ["Service", "Tarif"],
+            "rows": [["Tenue de compte", "2,00 EUR"]],
+            "section_title": "Comptes",
+            "footnotes": [],
+        },
+    )
+
+    text_chunk = IngestionChunk(
+        page_number=1,
+        chunk_index=1,
+        content_type=ContentType.TEXT,
+        content="Les frais sont applicables selon les conditions.",
+        token_count=10,
+        metadata={},
+    )
+
+    db = MagicMock()
+    document_version_id = uuid4()
+
+    def assign_chunk_ids(chunks: list[Chunk]) -> None:
+        for chunk in chunks:
+            chunk.id = uuid4()
+
+    db.flush.side_effect = lambda: assign_chunk_ids(db.add_all.call_args_list[0].args[0])
+
+    service._create_chunks_and_embeddings(
+        db=db,
+        document_version_id=document_version_id,
+        chunks=[table_chunk, text_chunk],
+        embeddings=[[0.1] * 384, [0.2] * 384],
+    )
+
+    added_objects = [
+        obj
+        for call in db.add_all.call_args_list
+        for obj in call.args[0]
+    ]
+
+    tariff_records = [
+        obj for obj in added_objects
+        if isinstance(obj, TariffInformation)
+    ]
+
+    assert len(tariff_records) == 1
+
+    tariff = tariff_records[0]
+    assert tariff.service_name == "Tenue de compte"
+    assert tariff.amount == Decimal("2.00")
+    assert tariff.currency == "EUR"
+    assert tariff.pricing_type == PricingType.FIXED
+    assert tariff.validity_status == TariffValidityStatus.UNKNOWN
+    assert tariff.effective_from is None
+    assert tariff.effective_until is None
+
+    database_chunks = [
+        obj for obj in db.add_all.call_args_list[0].args[0]
+    ]
+    assert tariff.chunk_id == database_chunks[0].id

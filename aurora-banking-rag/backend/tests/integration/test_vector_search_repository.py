@@ -138,7 +138,7 @@ def test_search_does_not_return_chunks_from_another_bank(
         db=db_session,
         query_embedding=[1.0] + [0.0] * (settings.embedding_dimension - 1),
         bank_id=bank_a.id,
-        top_k=10,
+        top_k=5,
         as_of=date(2026, 12, 13),
     )
 
@@ -243,7 +243,7 @@ def test_search_only_returns_ready_and_valid_documents(
         db=db_session,
         query_embedding=[1.0] + [0.0] * (settings.embedding_dimension - 1),
         bank_id=bank.id,
-        top_k=10,
+        top_k=5,
         as_of=reference_date,
     )
 
@@ -329,10 +329,63 @@ def test_search_includes_documents_on_validity_boundary_dates(
         db=db_session,
         query_embedding=[1.0] + [0.0] * (settings.embedding_dimension - 1),
         bank_id=bank.id,
-        top_k=10,
+        top_k=5,
         as_of=reference_date,
     )
 
     result_ids = {chunk.id for chunk, _ in results}
 
     assert result_ids == {starts_today.id, expires_today.id}
+@pytest.mark.integration
+def test_search_excludes_2026_document_for_requested_2025_period(
+    db_session: Session,
+) -> None:
+    bank = Bank(
+        name=f"Historical Bank {uuid.uuid4().hex[:8]}",
+        code=f"HIST-{uuid.uuid4().hex[:8]}",
+    )
+    db_session.add(bank)
+    db_session.flush()
+
+    document = Document(
+        bank_id=bank.id,
+        title="Tarifs bancaires 2026",
+        category="tariffs",
+    )
+    db_session.add(document)
+    db_session.flush()
+
+    version = DocumentVersion(
+        document_id=document.id,
+        version_number=1,
+        file_path="integration/tariffs-2026.pdf",
+        file_hash=uuid.uuid4().hex + uuid.uuid4().hex,
+        language="fr",
+        effective_from=date(2026, 1, 1),
+        status=DocumentStatus.READY,
+    )
+    db_session.add(version)
+    db_session.flush()
+
+    chunk = Chunk(
+        document_version_id=version.id,
+        content="Les frais de tenue de compte sont de 2 euros.",
+        content_type=ContentType.TEXT,
+        page_number=1,
+        chunk_index=0,
+        token_count=10,
+        metadata_={},
+    )
+    db_session.add(chunk)
+    db_session.flush()
+
+    results = search_chunks_by_vector(
+        db=db_session,
+        query_embedding=[1.0] + [0.0] * (settings.embedding_dimension - 1),
+        bank_id=bank.id,
+        top_k=5,
+        period_start=date(2025, 1, 1),
+        period_end=date(2025, 12, 31),
+    )
+
+    assert results == []

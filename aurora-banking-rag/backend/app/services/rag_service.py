@@ -1,10 +1,10 @@
-
 import uuid
 from datetime import date
 
 from sqlalchemy.orm import Session
 
 from app.generation.generation_service import generation_service
+from app.retrieval.date_resolver import resolve_reference_period
 from app.retrieval.retrieval_service import retrieve_relevant_chunks
 from app.schemas.generation import GenerationResult
 
@@ -23,6 +23,14 @@ def answer_question(
     if max_context_chunks <= 0:
         raise ValueError("max_context_chunks must be positive.")
 
+    reference_period = resolve_reference_period(question)
+
+    period_start = None
+    period_end = None
+
+    if reference_period is not None and as_of is None:
+        period_start, period_end = reference_period
+
     ranked_chunks = retrieve_relevant_chunks(
         db=db,
         query=question,
@@ -30,6 +38,8 @@ def answer_question(
         top_k=top_k,
         candidate_k=candidate_k,
         as_of=as_of,
+        period_start=period_start,
+        period_end=period_end,
     )
 
     selected_chunks = [

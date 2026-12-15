@@ -1,6 +1,7 @@
 
 import uuid
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import Mock, patch
 
 import httpx
@@ -10,10 +11,11 @@ from app.generation.generation_service import (
     ABSTENTION_MESSAGE,
     GenerationService,
 )
+from app.models.chunk import Chunk
 from app.models.enums import ContentType
 
 
-def create_chunk() -> SimpleNamespace:
+def create_chunk() -> Chunk:
     """Create a chunk with its document relationships."""
     bank = SimpleNamespace(name="Banque Aurore")
 
@@ -29,11 +31,14 @@ def create_chunk() -> SimpleNamespace:
         version_number=1,
     )
 
-    return SimpleNamespace(
-        content="Les frais de tenue de compte sont gratuits.",
-        page_number=2,
-        content_type=ContentType.TEXT,
-        document_version=document_version,
+    return cast(
+        Chunk,
+        SimpleNamespace(
+            content="Les frais de tenue de compte sont gratuits.",
+            page_number=2,
+            content_type=ContentType.TEXT,
+            document_version=document_version,
+        ),
     )
 
 

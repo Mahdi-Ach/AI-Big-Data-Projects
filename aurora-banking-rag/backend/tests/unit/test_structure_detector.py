@@ -1,6 +1,10 @@
 
 
-from app.ingestion.pdf_extractor import ExtractedPage, ExtractedTable
+from app.ingestion.pdf_extractor import (
+    ExtractedPage,
+    ExtractedTable,
+    ExtractedTextBlock,
+)
 from app.ingestion.structure_detector import detect_page_structure
 from app.models.enums import ContentType
 
@@ -92,3 +96,67 @@ def test_empty_page_returns_no_elements() -> None:
     )
 
     assert detect_page_structure(page) == []
+
+def test_detect_footnote_reference_for_table_row() -> None:
+    table = ExtractedTable(
+        page_number=1,
+        bbox=(10.0, 100.0, 300.0, 200.0),
+        headers=["Carte", "Tarif"],
+        rows=[["Aurore Infinite*", "300 EUR"]],
+    )
+    page = ExtractedPage(
+        page_number=1,
+        text="* Patrimoine confie d'au moins 75 000 EUR.",
+        tables=[table],
+        text_blocks=[
+            ExtractedTextBlock(
+                bbox=(10.0, 210.0, 300.0, 230.0),
+                text="* Patrimoine confie d'au moins 75 000 EUR.",
+            )
+        ],
+    )
+
+    elements = detect_page_structure(page)
+
+    table_element = next(
+        element
+        for element in elements
+        if element.content_type == ContentType.TABLE
+    )
+
+    assert table_element.metadata["footnotes"] == [
+        {
+            "marker": "*",
+            "text": "Patrimoine confie d'au moins 75 000 EUR.",
+        }
+    ]
+
+
+def test_table_without_footnote_reference_has_no_footnotes() -> None:
+    table = ExtractedTable(
+        page_number=1,
+        bbox=(10.0, 100.0, 300.0, 200.0),
+        headers=["Compte", "Tarif"],
+        rows=[["Compte Essentiel", "1,50 EUR"]],
+    )
+    page = ExtractedPage(
+        page_number=1,
+        text="Une information generale sans reference.",
+        tables=[table],
+        text_blocks=[
+            ExtractedTextBlock(
+                bbox=(10.0, 210.0, 300.0, 230.0),
+                text="Une information generale sans reference.",
+            )
+        ],
+    )
+
+    elements = detect_page_structure(page)
+
+    table_element = next(
+        element
+        for element in elements
+        if element.content_type == ContentType.TABLE
+    )
+
+    assert table_element.metadata["footnotes"] == []

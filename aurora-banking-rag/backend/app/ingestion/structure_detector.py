@@ -35,6 +35,10 @@ SECTION_HEADING_PATTERN = re.compile(
     r"^\s*\d+(?:\.\d+)*\.?\s+\S"
 )
 
+FOOTNOTE_PATTERN = re.compile(
+    r"^\s*([*†‡§]|\d+[.)])\s+(.+)$"
+)
+
 
 def _format_table(table: ExtractedTable) -> str:
     """Convert a table into a readable textual representation."""
@@ -127,6 +131,48 @@ def _get_section_title(
 
     return closest_heading.text
 
+def _get_table_footnotes(
+    table: ExtractedTable,
+    text_blocks: list[ExtractedTextBlock],
+) -> list[dict[str, str]]:
+    """Find footnotes explicitly referenced by rows in a table."""
+    table_text = " ".join(
+        [
+            *table.headers,
+            *(value for row in table.rows for value in row),
+        ]
+    )
+
+    footnotes: list[dict[str, str]] = []
+
+    for block in text_blocks:
+        text = block.text.strip()
+
+        # Ignore numbered section headings.
+        if SECTION_HEADING_PATTERN.match(text):
+            continue
+
+        match = FOOTNOTE_PATTERN.match(text)
+
+        if not match:
+            continue
+
+        marker, note_text = match.groups()
+
+        if marker not in table_text:
+            continue
+
+        if block.bbox[1] < table.bbox[3]:
+            continue
+
+        footnotes.append(
+            {
+                "marker": marker,
+                "text": note_text.strip(),
+            }
+        )
+
+    return footnotes
 
 def detect_page_structure(
     page: ExtractedPage,
@@ -189,7 +235,10 @@ def detect_page_structure(
             "rows": table.rows,
             "bbox": list(table.bbox),
         }
-
+        metadata["footnotes"] = _get_table_footnotes(
+            table,
+            text_blocks,
+        )
         section_title = _get_section_title(table, text_blocks)
 
         if section_title is not None:

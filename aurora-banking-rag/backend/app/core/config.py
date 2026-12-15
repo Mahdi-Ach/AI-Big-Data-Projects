@@ -1,4 +1,4 @@
-﻿
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,8 +6,11 @@ class Settings(BaseSettings):
     app_name: str = "Aurora Banking RAG"
     app_version: str = "0.1.0"
     environment: str = "development"
-    debug: bool = True
+    debug: bool = False
 
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/aurora_banking"
 
     ollama_base_url: str = "http://localhost:11434"
@@ -28,4 +31,4 @@ class Settings(BaseSettings):
     )
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]

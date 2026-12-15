@@ -20,6 +20,7 @@ from app.models.enums import ContentType
 if TYPE_CHECKING:
     from app.models.chunk_embedding import ChunkEmbedding
     from app.models.document_version import DocumentVersion
+    from app.models.tariff_information import TariffInformation
 
 
 class Chunk(Base):
@@ -77,6 +78,11 @@ class Chunk(Base):
 
     document_version: Mapped["DocumentVersion"] = relationship(back_populates="chunks")
     embeddings: Mapped[list["ChunkEmbedding"]] = relationship(
+        back_populates="chunk",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    tariff_informations: Mapped[list["TariffInformation"]] = relationship(
         back_populates="chunk",
         cascade="all, delete-orphan",
         passive_deletes=True,

@@ -100,6 +100,7 @@ class DocumentChunker:
 
         return chunks
 
+
     def _split_table(
         self,
         element: StructuredElement,
@@ -118,19 +119,22 @@ class DocumentChunker:
         header_text = " | ".join(header_values)
 
         chunks: list[tuple[str, dict[str, Any]]] = []
-        current_rows: list[str] = []
+        current_rows: list[list[str]] = []
 
-        def build_content(table_rows: list[str]) -> str:
+        def build_content(table_rows: list[list[str]]) -> str:
             lines = [header_text] if header_text else []
-            lines.extend(table_rows)
+            lines.extend(
+                " | ".join(row)
+                for row in table_rows
+            )
             return "\n".join(lines)
 
         for row in rows:
             if not isinstance(row, list):
                 continue
 
-            row_text = " | ".join(str(value) for value in row)
-            candidate_rows = [*current_rows, row_text]
+            normalized_row = [str(value) for value in row]
+            candidate_rows = [*current_rows, normalized_row]
             candidate_content = build_content(candidate_rows)
 
             if (
@@ -143,13 +147,13 @@ class DocumentChunker:
                         content,
                         {
                             **element.metadata,
-                            "rows": current_rows.copy(),
+                            "rows": [row.copy() for row in current_rows],
                         },
                     )
                 )
-                current_rows = [row_text]
+                current_rows = [normalized_row]
             else:
-                current_rows.append(row_text)
+                current_rows.append(normalized_row)
 
             if self._count_tokens(build_content(current_rows)) > self.chunk_size:
                 content = build_content(current_rows)
@@ -158,7 +162,7 @@ class DocumentChunker:
                         content,
                         {
                             **element.metadata,
-                            "rows": current_rows.copy(),
+                            "rows": [row.copy() for row in current_rows],
                             "oversized_row": True,
                         },
                     )
@@ -172,7 +176,7 @@ class DocumentChunker:
                     content,
                     {
                         **element.metadata,
-                        "rows": current_rows.copy(),
+                        "rows": [row.copy() for row in current_rows],
                     },
                 )
             )
@@ -181,6 +185,7 @@ class DocumentChunker:
             chunks.append((header_text, dict(element.metadata)))
 
         return chunks
+
 
     def chunk_elements(
         self,

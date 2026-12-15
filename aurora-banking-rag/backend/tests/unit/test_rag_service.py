@@ -1,5 +1,6 @@
 
 import uuid
+from datetime import date
 from typing import cast
 from unittest.mock import MagicMock, patch
 
@@ -155,3 +156,20 @@ def test_answer_question_handles_empty_retrieval(
         question="Question bancaire",
         chunks=[],
     )
+@patch("app.services.rag_service.generation_service.generate")
+@patch("app.services.rag_service.retrieve_relevant_chunks")
+def test_answer_question_filters_requested_year(
+    mock_retrieve,
+    mock_generate,
+) -> None:
+    answer_question(
+        db=create_mock_session(),
+        question="Quels sont les frais de tenue de compte en 2025 ?",
+        bank_id=uuid.uuid4(),
+    )
+
+    kwargs = mock_retrieve.call_args.kwargs
+
+    assert kwargs["period_start"] == date(2025, 1, 1)
+    assert kwargs["period_end"] == date(2025, 12, 31)
+    assert kwargs["as_of"] is None

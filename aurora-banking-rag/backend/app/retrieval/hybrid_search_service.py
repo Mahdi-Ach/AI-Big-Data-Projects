@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import date
 
@@ -50,12 +49,21 @@ def hybrid_search(
     top_k: int = 10,
     candidate_k: int = 20,
     as_of: date | None = None,
+    period_start: date | None = None,
+    period_end: date | None = None,
     rrf_k: int = 60,
 ) -> list[tuple[Chunk, float]]:
     """Search chunks using lexical and vector retrieval with RRF."""
 
     if not query.strip() or top_k <= 0 or candidate_k <= 0:
         return []
+
+    if (period_start is None) != (period_end is None):
+        raise ValueError("Both period_start and period_end must be provided.")
+
+    if period_start is not None and period_end is not None:
+        if period_start > period_end:
+            raise ValueError("period_start must not be after period_end.")
 
     query_embedding = embedding_service.encode_query(query)
 
@@ -65,6 +73,8 @@ def hybrid_search(
         bank_id=bank_id,
         top_k=candidate_k,
         as_of=as_of,
+        period_start=period_start,
+        period_end=period_end,
     )
 
     vector_results = search_chunks_by_vector(
@@ -73,6 +83,8 @@ def hybrid_search(
         bank_id=bank_id,
         top_k=candidate_k,
         as_of=as_of,
+        period_start=period_start,
+        period_end=period_end,
     )
 
     fused_results = reciprocal_rank_fusion(

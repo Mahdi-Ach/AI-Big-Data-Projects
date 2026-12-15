@@ -32,3 +32,6 @@ backend/storage/uploads/*
 # Temporary test files
 tmp/
 pytest_tmp/
+pytest-tmp/
+.pytest_tmp/
+.pytest-tmp/

@@ -19,13 +19,14 @@ def create_chunk(content: str) -> Chunk:
 
 def test_rerank_sorts_chunks_by_descending_score() -> None:
     service = RerankerService()
-    service.__dict__["model"] = Mock()
+    mock_model = Mock()
+    service.__dict__["model"] = mock_model
 
     chunk_a = create_chunk("Les frais de compte sont gratuits.")
     chunk_b = create_chunk("La carte bancaire coûte 42 euros.")
     chunk_c = create_chunk("Les virements sont gratuits.")
 
-    service.model.predict.return_value = [0.2, 0.9, 0.5]
+    mock_model.predict.return_value = [0.2, 0.9, 0.5]
 
     results = service.rerank(
         query="Quel est le prix de la carte bancaire ?",
@@ -42,8 +43,9 @@ def test_rerank_sorts_chunks_by_descending_score() -> None:
 
 def test_rerank_respects_top_k() -> None:
     service = RerankerService()
-    service.__dict__["model"] = Mock()
-    service.model.predict.return_value = [0.2, 0.9, 0.5]
+    mock_model = Mock()
+    service.__dict__["model"] = mock_model
+    mock_model.predict.return_value = [0.2, 0.9, 0.5]
 
     chunks = [
         create_chunk("Passage A"),
@@ -93,3 +95,34 @@ def test_rerank_returns_empty_for_invalid_top_k() -> None:
     )
 
     assert results == []
+
+def test_rerank_uses_chunk_content_only() -> None:
+    service = RerankerService()
+    mock_model = Mock()
+    service.__dict__["model"] = mock_model
+    mock_model.predict.return_value = [0.9]
+
+    chunk = Mock(spec=Chunk)
+    chunk.content = "La tenue de compte coûte 2,00 EUR."
+
+    document = Mock()
+    document.title = "Tarifs particuliers 2026"
+    document.category = "tarifs"
+
+    document_version = Mock()
+    document_version.document = document
+    chunk.document_version = document_version
+
+    service.rerank(
+        query="Combien coûte la tenue de compte ?",
+        chunks=[chunk],
+    )
+
+    pairs = mock_model.predict.call_args.args[0]
+
+    assert pairs == [
+        (
+            "Combien coûte la tenue de compte ?",
+            "La tenue de compte coûte 2,00 EUR.",
+        )
+    ]
