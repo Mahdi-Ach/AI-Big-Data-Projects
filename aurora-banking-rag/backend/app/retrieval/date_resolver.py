@@ -1,3 +1,4 @@
+
 import re
 from datetime import date
 
@@ -7,13 +8,17 @@ YEAR_PATTERN = re.compile(r"\b(20\d{2})\b")
 def resolve_reference_period(
     question: str,
 ) -> tuple[date, date] | None:
-    """Extract the requested year and return its full date range."""
+    """Extract all requested years and return their full date range."""
 
-    match = YEAR_PATTERN.search(question)
+    years = [
+        int(year)
+        for year in YEAR_PATTERN.findall(question)
+    ]
 
-    if match is None:
+    if not years:
         return None
 
-    year = int(match.group(1))
-
-    return date(year, 1, 1), date(year, 12, 31)
+    return (
+        date(min(years), 1, 1),
+        date(max(years), 12, 31),
+    )

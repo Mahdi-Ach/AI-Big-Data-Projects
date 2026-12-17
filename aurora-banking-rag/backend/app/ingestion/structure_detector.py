@@ -42,13 +42,19 @@ FOOTNOTE_PATTERN = re.compile(
 
 def _format_table(table: ExtractedTable) -> str:
     """Convert a table into a readable textual representation."""
-    lines = []
+    lines = ["Tableau :"]
 
     if table.headers:
-        lines.append(" | ".join(table.headers))
+        lines.append("En-têtes : " + " | ".join(table.headers))
 
-    for row in table.rows:
-        lines.append(" | ".join(row))
+    for row_index, row in enumerate(table.rows, start=1):
+        lines.append(f"Ligne {row_index} :")
+
+        if table.headers:
+            for header, value in zip(table.headers, row, strict=False):
+                lines.append(f"- {header} : {value}")
+        else:
+            lines.append("- " + " | ".join(row))
 
     return "\n".join(lines)
 
@@ -159,7 +165,14 @@ def _get_table_footnotes(
 
         marker, note_text = match.groups()
 
-        if marker not in table_text:
+        if marker in {"*", "†", "‡", "§"}:
+            if marker not in table_text:
+                continue
+            
+        elif not re.search(
+            rf"(?<!\d){re.escape(marker)}(?!\d)",
+            table_text,
+        ):
             continue
 
         if block.bbox[1] < table.bbox[3]:
@@ -263,7 +276,31 @@ def detect_page_structure(
         key=lambda item: (item[0], item[1])
     )
 
-    return [
-        element
-        for _, _, element in elements_with_position
-    ]
+    structured_elements: list[StructuredElement] = []
+    current_section: str | None = None
+
+    for _, _, element in elements_with_position:
+        metadata = dict(element.metadata)
+
+        is_heading = (
+            element.content_type == ContentType.TEXT
+            and metadata.get("structure") == "section_heading"
+        )
+
+        if is_heading:
+            current_section = element.content.strip()
+
+        if current_section is not None:
+            metadata.setdefault("section_title", current_section)
+
+        structured_elements.append(
+            StructuredElement(
+                page_number=element.page_number,
+                content_type=element.content_type,
+                content=element.content,
+                metadata=metadata,
+            )
+        )
+
+    return structured_elements
+

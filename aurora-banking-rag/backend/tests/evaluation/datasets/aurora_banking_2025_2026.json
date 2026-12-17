@@ -1,80 +1,141 @@
-
 {
-  "dataset": "Aurora Banking Retrieval Evaluation",
-  "version": "1.0",
+  "dataset": "Aurora Banking Generation Evaluation",
+  "version": "2.0",
   "questions": [
     {
       "id": "Q01",
       "question": "Combien coûte la tenue de compte Essentiel en 2025 ?",
-      "period_start": "2025-01-01",
-      "period_end": "2025-12-31",
-      "relevant_chunk_ids": [
-        "d311de3a-cba5-4f97-ba15-dc5c47143994"
-      ]
+      "expected_facts": [
+        "1,50 EUR",
+        "par mois"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2025",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q02",
       "question": "Quel est le tarif annuel de la carte Aurore Infinite en 2025 ?",
-      "period_start": "2025-01-01",
-      "period_end": "2025-12-31",
-      "relevant_chunk_ids": [
-        "f04d0439-6268-4edd-9d6b-d3d614ed9d7c",
-        "deccb313-340b-4795-8055-061852fa5a02"
-      ]
+      "expected_facts": [
+        "300 EUR",
+        "par an"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2025",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q03",
-      "question": "Combien coûte un retrait hors zone euro avec l'offre Essentiel en 2025 ?",
-      "period_start": "2025-01-01",
-      "period_end": "2025-12-31",
-      "relevant_chunk_ids": [
-        "b329c9b7-e670-4325-ab26-d213b9e44450"
-      ]
+      "question": "Combien coûte un retrait d'espèces hors zone euro avec l'offre Essentiel en 2025 ?",
+      "expected_facts": [
+        "3 EUR",
+        "2,00 %"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2025",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q04",
       "question": "Quel est le prix d'un virement international hors SEPA avec l'offre Premium en 2025 ?",
-      "period_start": "2025-01-01",
-      "period_end": "2025-12-31",
-      "relevant_chunk_ids": [
-        "f2a4f306-c740-4c72-b2b2-a58c6caf02ed"
-      ]
+      "expected_facts": [
+        "9 EUR"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2025",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q05",
       "question": "Combien coûte la tenue de compte Essentiel en 2026 ?",
-      "period_start": "2026-01-01",
-      "period_end": "2026-12-31",
-      "relevant_chunk_ids": [
-        "a47306d1-6a0d-4f71-9645-b47abcba6a55"
-      ]
+      "expected_facts": [
+        "2 EUR",
+        "par mois"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2026",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q06",
       "question": "Quel est le tarif annuel de la carte Aurore Infinite en 2026 et quelle condition de patrimoine s'applique ?",
-      "period_start": "2026-01-01",
-      "period_end": "2026-12-31",
-      "relevant_chunk_ids": [
-        "5f00f3dc-a906-4c74-a590-551215e10373"
-      ]
+      "expected_facts": [
+        "310 EUR",
+        "par an",
+        "75 000 EUR",
+        "Premium"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Tarifs 2026",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     },
     {
       "id": "Q07",
       "question": "Quel est le taux fixe indicatif pour un crédit immobilier sur 20 ans ?",
-      "period_start": "2026-01-01",
-      "period_end": "2026-12-31",
-      "relevant_chunk_ids": [
-        "f4948eec-50cc-4dfc-939f-23c6e70e55c0"
-      ]
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
     },
     {
       "id": "Q08",
       "question": "Quel est le taux d'endettement maximal autorisé pour obtenir un crédit immobilier ?",
-      "period_start": "2026-01-01",
-      "period_end": "2026-12-31",
-      "relevant_chunk_ids": [
-        "8e33eb26-e323-46c7-82ae-900134d83505"
-      ]
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q09",
+      "question": "Quelles conditions générales l'emprunteur doit-il remplir pour obtenir un crédit immobilier ?",
+      "expected_facts": [
+        "revenus réguliers",
+        "capacité de remboursement suffisante"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q10",
+      "question": "De quels facteurs dépend la durée du financement immobilier ?",
+      "expected_facts": [
+        "montant emprunté",
+        "profil de l'emprunteur"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
     }
   ]
 }

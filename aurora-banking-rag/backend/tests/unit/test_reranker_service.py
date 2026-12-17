@@ -123,6 +123,10 @@ def test_rerank_uses_chunk_content_only() -> None:
     assert pairs == [
         (
             "Combien coûte la tenue de compte ?",
-            "La tenue de compte coûte 2,00 EUR.",
+            (
+                "Document: Tarifs particuliers 2026\n"
+                "Category: tarifs\n"
+                "Content: La tenue de compte coûte 2,00 EUR."
+            ),
         )
     ]

@@ -10,6 +10,7 @@ import pytest
 from app.generation.generation_service import (
     ABSTENTION_MESSAGE,
     GenerationService,
+    _is_abstention,
 )
 from app.models.chunk import Chunk
 from app.models.enums import ContentType
@@ -130,3 +131,14 @@ def test_generate_propagates_http_errors(mock_client: Mock) -> None:
             question="Question de test",
             chunks=[create_chunk()],
         )
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Je ne peux pas fournir une reponse factuelle a cette question.",
+        "Je ne dispose pas des informations necessaires pour repondre.",
+        "Il n'y a pas de donnees sur ce sujet dans les sources fournies.",
+        "Je ne trouve pas cette information dans les documents bancaires disponibles.",
+    ],
+)
+def test_is_abstention_recognizes_refusal_patterns(answer: str) -> None:
+    assert _is_abstention(answer) is True

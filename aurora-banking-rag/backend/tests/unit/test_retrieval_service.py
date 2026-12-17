@@ -18,6 +18,7 @@ def create_chunk(content: str) -> Chunk:
     )
 
 
+
 def test_retrieval_service_runs_hybrid_search_and_reranker(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -48,10 +49,10 @@ def test_retrieval_service_runs_hybrid_search_and_reranker(
     )
 
     assert [chunk.id for chunk, _ in results] == [
-        chunk_a.id,
         chunk_b.id,
+        chunk_a.id,
     ]
-    assert results[0][1] == pytest.approx(results[1][1])
+    assert [score for _, score in results] == [0.9, 0.7]
 
     hybrid_mock.assert_called_once()
     reranker_mock.assert_called_once_with(

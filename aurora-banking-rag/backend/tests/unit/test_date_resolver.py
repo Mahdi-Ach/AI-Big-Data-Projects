@@ -21,6 +21,10 @@ from app.retrieval.date_resolver import resolve_reference_period
             None,
         ),
         (
+            "Quelle est la différence entre les tarifs 2025 et 2026 ?",
+            (date(2025, 1, 1), date(2026, 12, 31)),
+        ),
+        (
             "Document version 2025",
             (date(2025, 1, 1), date(2025, 12, 31)),
         ),

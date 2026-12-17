@@ -49,17 +49,19 @@ class IngestionService:
         self.tariff_extractor = TariffExtractor()
 
 
+
     @staticmethod
     def _build_embedding_text(chunk: IngestionChunk) -> str:
         """Build a contextual representation for semantic embeddings."""
         parts: list[str] = []
 
+        section_title = chunk.metadata.get("section_title")
+
+        if isinstance(section_title, str) and section_title:
+            parts.append(f"Rubrique : {section_title}")
+
         if chunk.content_type == ContentType.TABLE:
             parts.append("Type de contenu : tableau")
-
-            section_title = chunk.metadata.get("section_title")
-            if isinstance(section_title, str) and section_title:
-                parts.append(f"Rubrique : {section_title}")
 
             headers = chunk.metadata.get("headers")
             if isinstance(headers, list):
@@ -81,6 +83,8 @@ class IngestionService:
         parts.append(chunk.content)
 
         return "\n".join(parts)
+
+    
     @staticmethod
     def _calculate_file_hash(file_path: Path) -> str:
         """Calculate the SHA-256 hash of a PDF."""
@@ -212,6 +216,118 @@ class IngestionService:
 
         if tariff_records:
             db.add_all(tariff_records)
+
+    def reindex_document_version(
+        self,
+        db: Session,
+        document_version_id: UUID,
+    ) -> IngestionResult:
+        """Rebuild chunks, embeddings and tariffs for an existing version."""
+        document_version = db.get(
+            DocumentVersion,
+            document_version_id,
+        )
+
+        if document_version is None:
+            raise ValueError(
+                f"Document version not found: {document_version_id}"
+            )
+
+        path = Path(document_version.file_path)
+
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"PDF file not found: {path}"
+            )
+
+        if path.suffix.lower() != ".pdf":
+            raise ValueError("Only PDF files are supported.")
+
+        try:
+            # 1. Extract and prepare the PDF without modifying existing data.
+            pages = extract_pdf(path)
+
+            if not pages:
+                raise ValueError("The PDF contains no extractable pages.")
+
+            document_text = "\n".join(
+                block.text
+                for page in pages
+                for block in page.text_blocks
+            )
+
+            tariff_effective_from, tariff_effective_until = (
+                self.tariff_extractor.extract_validity_period(
+                    document_text
+                )
+            )
+
+            structured_elements = []
+            for page in pages:
+                structured_elements.extend(
+                    detect_page_structure(page)
+                )
+
+            chunker = self.chunker or DocumentChunker()
+            chunks = chunker.chunk_elements(structured_elements)
+
+            if not chunks:
+                raise ValueError(
+                    "No chunks could be generated from the PDF."
+                )
+
+            embeddings = self.embedding_service.encode_passages(
+                [
+                    self._build_embedding_text(chunk)
+                    for chunk in chunks
+                ]
+            )
+
+            if len(chunks) != len(embeddings):
+                raise ValueError(
+                    "The number of embeddings does not match "
+                    "the number of chunks."
+                )
+
+            # 2. Delete old chunks only after preparation succeeds.
+            old_chunks = db.scalars(
+                select(Chunk).where(
+                    Chunk.document_version_id == document_version.id
+                )
+            ).all()
+
+            for old_chunk in old_chunks:
+                db.delete(old_chunk)
+
+            db.flush()
+
+            # 3. Persist the rebuilt data.
+            self._create_chunks_and_embeddings(
+                db=db,
+                document_version_id=document_version.id,
+                chunks=chunks,
+                embeddings=embeddings,
+                tariff_effective_from=tariff_effective_from,
+                tariff_effective_until=tariff_effective_until,
+            )
+
+            # 4. Commit without changing the document version identity.
+            db.commit()
+
+            return IngestionResult(
+                document_id=document_version.document_id,
+                document_version_id=document_version.id,
+                version_number=document_version.version_number,
+                file_hash=document_version.file_hash,
+                pages_count=len(pages),
+                chunks_count=len(chunks),
+                embeddings_count=len(embeddings),
+            )
+
+        except Exception:
+            db.rollback()
+            raise
+
     def ingest_pdf(
         self,
         db: Session,

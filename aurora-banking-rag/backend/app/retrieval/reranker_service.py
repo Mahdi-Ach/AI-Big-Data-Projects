@@ -33,7 +33,7 @@ class RerankerService:
             return []
 
         pairs = [
-            (query, chunk.content)
+            (query, self._build_document_context(chunk))
             for chunk in chunks
         ]
 

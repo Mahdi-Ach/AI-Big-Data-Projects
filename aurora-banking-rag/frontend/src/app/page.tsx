@@ -56,6 +56,7 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("tarifs");
   const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [effectiveUntil, setEffectiveUntil] = useState("");
   const [language, setLanguage] = useState("fr");
   const [description, setDescription] = useState("");
   const [uploadResult, setUploadResult] =
@@ -254,6 +255,7 @@ export default function Home() {
         title,
         category,
         effective_from: effectiveFrom,
+        effective_until: effectiveUntil || undefined,
         language,
         description: description || undefined,
       });
@@ -267,6 +269,7 @@ export default function Home() {
       setTitle("");
       setCategory("tarifs");
       setEffectiveFrom("");
+      setEffectiveUntil("");
       setLanguage("fr");
       setDescription("");
     } catch (err) {
@@ -841,7 +844,18 @@ export default function Home() {
                       className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#168b91]"
                     />
                   </div>
-
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Date de fin d&apos;effet (facultative)
+                    </label>
+                    <input
+                      type="date"
+                      min={effectiveFrom || undefined}
+                      value={effectiveUntil}
+                      onChange={(event) => setEffectiveUntil(event.target.value)}
+                      className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#168b91]"
+                    />
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700">
                       Langue

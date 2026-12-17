@@ -264,3 +264,228 @@ def test_persists_structured_tariffs_with_their_source_chunks(
         obj for obj in db.add_all.call_args_list[0].args[0]
     ]
     assert tariff.chunk_id == database_chunks[0].id
+
+def test_build_embedding_text_includes_section_for_text() -> None:
+    chunk = IngestionChunk(
+        page_number=1,
+        chunk_index=0,
+        content_type=ContentType.TEXT,
+        content="L'emprunteur doit presenter des revenus reguliers.",
+        token_count=10,
+        metadata={
+            "section_title": "2. Conditions generales",
+        },
+    )
+
+    result = IngestionService._build_embedding_text(chunk)
+
+    assert "Rubrique : 2. Conditions generales" in result
+    assert "Type de contenu : texte" in result
+    assert chunk.content in result
+
+
+def test_build_embedding_text_includes_section_and_headers_for_table() -> None:
+    chunk = IngestionChunk(
+        page_number=1,
+        chunk_index=0,
+        content_type=ContentType.TABLE,
+        content="Offre | Tarif\nEssentiel | 1,50 EUR",
+        token_count=10,
+        metadata={
+            "section_title": "1. Comptes",
+            "headers": ["Offre", "Tarif"],
+        },
+    )
+
+    result = IngestionService._build_embedding_text(chunk)
+
+    assert "Rubrique : 1. Comptes" in result
+    assert "Type de contenu : tableau" in result
+    assert "Colonnes : Offre | Tarif" in result
+    assert chunk.content in result
+
+
+def test_build_embedding_text_includes_section_for_qa() -> None:
+    chunk = IngestionChunk(
+        page_number=1,
+        chunk_index=0,
+        content_type=ContentType.QA,
+        content="Question : Quels sont les frais ?\nRéponse : Gratuit.",
+        token_count=10,
+        metadata={
+            "section_title": "3. Tarification",
+        },
+    )
+
+    result = IngestionService._build_embedding_text(chunk)
+
+    assert "Rubrique : 3. Tarification" in result
+    assert "Type de contenu : question-réponse" in result
+    assert chunk.content in result
+
+def test_reindex_rejects_unknown_document_version(
+    service: IngestionService,
+) -> None:
+    db = MagicMock()
+    db.get.return_value = None
+
+    with pytest.raises(ValueError, match="Document version not found"):
+        service.reindex_document_version(
+            db=db,
+            document_version_id=uuid4(),
+        )
+
+    db.delete.assert_not_called()
+    db.commit.assert_not_called()
+
+
+def test_reindex_rejects_missing_pdf(
+    service: IngestionService,
+) -> None:
+    db = MagicMock()
+    document_version = MagicMock()
+    document_version.file_path = "missing.pdf"
+    db.get.return_value = document_version
+
+    with pytest.raises(FileNotFoundError):
+        service.reindex_document_version(
+            db=db,
+            document_version_id=uuid4(),
+        )
+
+    db.delete.assert_not_called()
+    db.commit.assert_not_called()
+
+
+@patch("app.services.ingestion_service.extract_pdf")
+def test_reindex_preserves_old_chunks_when_extraction_fails(
+    mock_extract: MagicMock,
+    service: IngestionService,
+    fake_pdf: Path,
+) -> None:
+    db = MagicMock()
+    document_version = MagicMock()
+    document_version.id = uuid4()
+    document_version.file_path = str(fake_pdf)
+    db.get.return_value = document_version
+
+    mock_extract.side_effect = ValueError("Invalid PDF content")
+
+    with pytest.raises(ValueError, match="Invalid PDF"):
+        service.reindex_document_version(
+            db=db,
+            document_version_id=document_version.id,
+        )
+
+    db.delete.assert_not_called()
+    db.rollback.assert_called_once()
+    db.commit.assert_not_called()
+
+
+@patch("app.services.ingestion_service.detect_page_structure")
+@patch("app.services.ingestion_service.extract_pdf")
+def test_reindex_replaces_chunks_and_preserves_version_identity(
+    mock_extract: MagicMock,
+    mock_detect: MagicMock,
+    service: IngestionService,
+    fake_pdf: Path,
+) -> None:
+    db = MagicMock()
+
+    document_version = MagicMock()
+    document_version.id = uuid4()
+    document_version.document_id = uuid4()
+    document_version.version_number = 2
+    document_version.file_hash = "a" * 64
+    document_version.file_path = str(fake_pdf)
+
+    old_chunk = MagicMock()
+    db.get.return_value = document_version
+    db.scalars.return_value.all.return_value = [old_chunk]
+
+    page = MagicMock()
+    mock_extract.return_value = [page]
+    mock_detect.return_value = [MagicMock()]
+
+    service.tariff_extractor.extract_validity_period = MagicMock(
+        return_value=(None, None)
+    )
+
+    service.embedding_service.encode_passages.return_value = [
+        [0.1] * 384
+    ]
+
+    with patch.object(
+        service,
+        "_create_chunks_and_embeddings",
+    ) as mock_persist:
+        result = service.reindex_document_version(
+            db=db,
+            document_version_id=document_version.id,
+        )
+
+    db.delete.assert_called_once_with(old_chunk)
+    db.flush.assert_called_once()
+    mock_persist.assert_called_once()
+
+    assert mock_persist.call_args.kwargs["document_version_id"] == (
+        document_version.id
+    )
+
+    db.commit.assert_called_once()
+    db.rollback.assert_not_called()
+
+    assert result.document_id == document_version.document_id
+    assert result.document_version_id == document_version.id
+    assert result.version_number == 2
+    assert result.file_hash == "a" * 64
+    assert result.chunks_count == 1
+    assert result.embeddings_count == 1
+
+@patch("app.services.ingestion_service.detect_page_structure")
+@patch("app.services.ingestion_service.extract_pdf")
+def test_reindex_rolls_back_when_new_chunks_persistence_fails(
+    mock_extract: MagicMock,
+    mock_detect: MagicMock,
+    service: IngestionService,
+    fake_pdf: Path,
+) -> None:
+    db = MagicMock()
+
+    document_version = MagicMock()
+    document_version.id = uuid4()
+    document_version.file_path = str(fake_pdf)
+
+    old_chunk = MagicMock()
+    db.get.return_value = document_version
+    db.scalars.return_value.all.return_value = [old_chunk]
+
+    mock_extract.return_value = [MagicMock()]
+    mock_detect.return_value = [MagicMock()]
+
+    service.tariff_extractor.extract_validity_period = MagicMock(
+        return_value=(None, None)
+    )
+
+    service.embedding_service.encode_passages.return_value = [
+        [0.1] * 384
+    ]
+
+    with patch.object(
+        service,
+        "_create_chunks_and_embeddings",
+        side_effect=RuntimeError("Database persistence failed"),
+    ):
+        with pytest.raises(
+            RuntimeError,
+            match="Database persistence failed",
+        ):
+            service.reindex_document_version(
+                db=db,
+                document_version_id=document_version.id,
+            )
+
+    db.delete.assert_called_once_with(old_chunk)
+    db.flush.assert_called_once()
+    db.rollback.assert_called_once()
+    db.commit.assert_not_called()

@@ -201,3 +201,116 @@ def test_ignores_empty_elements() -> None:
     ]
 
     assert chunker.chunk_elements(elements) == []
+
+def test_preserves_section_metadata_when_splitting_table() -> None:
+    chunker = create_chunker(chunk_size=30, chunk_overlap=0)
+
+    elements = [
+        StructuredElement(
+            page_number=1,
+            content_type=ContentType.TABLE,
+            content="Compte | Tarif",
+            metadata={
+                "section_title": "1. Comptes",
+                "headers": ["Compte", "Tarif"],
+                "rows": [
+                    ["Essentiel", "1.50 EUR"],
+                    ["Confort", "6.00 EUR"],
+                    ["Premium", "17.50 EUR"],
+                ],
+            },
+        )
+    ]
+
+    chunks = chunker.chunk_elements(elements)
+
+    assert len(chunks) > 1
+
+    for chunk in chunks:
+        assert chunk.metadata["section_title"] == "1. Comptes"
+        assert chunk.metadata["headers"] == ["Compte", "Tarif"]
+
+
+def test_preserves_all_table_rows_when_splitting() -> None:
+    chunker = create_chunker(chunk_size=30, chunk_overlap=0)
+
+    rows = [
+        ["Essentiel", "1.50 EUR"],
+        ["Confort", "6.00 EUR"],
+        ["Premium", "17.50 EUR"],
+    ]
+
+    element = StructuredElement(
+        page_number=1,
+        content_type=ContentType.TABLE,
+        content="Compte | Tarif",
+        metadata={
+            "headers": ["Compte", "Tarif"],
+            "rows": rows,
+        },
+    )
+
+    chunks = chunker.chunk_elements([element])
+
+    reconstructed_rows = [
+        row
+        for chunk in chunks
+        for row in chunk.metadata["rows"]
+    ]
+
+    assert reconstructed_rows == rows
+def test_adds_explicit_header_value_pairs_to_table_chunks() -> None:
+    chunker = create_chunker(chunk_size=500, chunk_overlap=0)
+
+    element = StructuredElement(
+        page_number=1,
+        content_type=ContentType.TABLE,
+        content="Carte | Cotisation annuelle | Remarque",
+        metadata={
+            "headers": [
+                "Carte",
+                "Cotisation annuelle",
+                "Remarque",
+            ],
+            "rows": [
+                [
+                    "Aurore Infinite (Visa Infinite)",
+                    "310 EUR",
+                    "Réservée aux clients Premium*",
+                ],
+            ],
+        },
+    )
+
+    chunks = chunker.chunk_elements([element])
+
+    assert len(chunks) == 1
+    assert "Carte : Aurore Infinite (Visa Infinite)" in chunks[0].content
+    assert "Cotisation annuelle : 310 EUR" in chunks[0].content
+    assert "Remarque : Réservée aux clients Premium*" in chunks[0].content
+
+def test_splits_table_into_one_chunk_per_row() -> None:
+    chunker = create_chunker(chunk_size=500, chunk_overlap=0)
+
+    element = StructuredElement(
+        page_number=1,
+        content_type=ContentType.TABLE,
+        content="Carte | Cotisation annuelle",
+        metadata={
+            "headers": ["Carte", "Cotisation annuelle"],
+            "rows": [
+                ["Aurore Plus (Visa Premier)", "130 EUR"],
+                ["Aurore Infinite (Visa Infinite)", "310 EUR"],
+            ],
+        },
+    )
+
+    chunks = chunker.chunk_elements([element])
+
+    assert len(chunks) == 2
+
+    assert "Aurore Plus (Visa Premier)" in chunks[0].content
+    assert "130 EUR" in chunks[0].content
+
+    assert "Aurore Infinite (Visa Infinite)" in chunks[1].content
+    assert "310 EUR" in chunks[1].content

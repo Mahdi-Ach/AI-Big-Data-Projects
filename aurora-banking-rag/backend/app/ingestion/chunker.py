@@ -101,6 +101,7 @@ class DocumentChunker:
         return chunks
 
 
+
     def _split_table(
         self,
         element: StructuredElement,
@@ -119,72 +120,42 @@ class DocumentChunker:
         header_text = " | ".join(header_values)
 
         chunks: list[tuple[str, dict[str, Any]]] = []
-        current_rows: list[list[str]] = []
-
-        def build_content(table_rows: list[list[str]]) -> str:
-            lines = [header_text] if header_text else []
-            lines.extend(
-                " | ".join(row)
-                for row in table_rows
-            )
-            return "\n".join(lines)
 
         for row in rows:
             if not isinstance(row, list):
                 continue
 
             normalized_row = [str(value) for value in row]
-            candidate_rows = [*current_rows, normalized_row]
-            candidate_content = build_content(candidate_rows)
 
-            if (
-                current_rows
-                and self._count_tokens(candidate_content) > self.chunk_size
-            ):
-                content = build_content(current_rows)
-                chunks.append(
-                    (
-                        content,
-                        {
-                            **element.metadata,
-                            "rows": [row.copy() for row in current_rows],
-                        },
-                    )
+            lines = [header_text] if header_text else []
+
+            if len(normalized_row) == len(header_values) and header_values:
+                structured_row = "\n".join(
+                    f"{header} : {value}"
+                    for header, value in zip(header_values, normalized_row, strict=False)
+                    if header.strip()
                 )
-                current_rows = [normalized_row]
+                lines.append(structured_row)
             else:
-                current_rows.append(normalized_row)
+                lines.append(" | ".join(normalized_row))
 
-            if self._count_tokens(build_content(current_rows)) > self.chunk_size:
-                content = build_content(current_rows)
-                chunks.append(
-                    (
-                        content,
-                        {
-                            **element.metadata,
-                            "rows": [row.copy() for row in current_rows],
-                            "oversized_row": True,
-                        },
-                    )
-                )
-                current_rows = []
+            content = "\n".join(lines)
 
-        if current_rows:
-            content = build_content(current_rows)
-            chunks.append(
-                (
-                    content,
-                    {
-                        **element.metadata,
-                        "rows": [row.copy() for row in current_rows],
-                    },
-                )
-            )
+            metadata = {
+                **element.metadata,
+                "rows": [normalized_row.copy()],
+            }
+
+            if self._count_tokens(content) > self.chunk_size:
+                metadata["oversized_row"] = True
+
+            chunks.append((content, metadata))
 
         if not chunks and header_text:
             chunks.append((header_text, dict(element.metadata)))
 
         return chunks
+
 
 
     def chunk_elements(
