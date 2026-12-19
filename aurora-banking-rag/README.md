@@ -145,16 +145,23 @@ CHUNK_OVERLAP=100
 Générer une clé JWT aléatoire et suffisamment longue avant toute utilisation réelle.
 
 ### 4. Initialiser la base de données
-
-Depuis le dossier `backend`, avec l'environnement virtuel activé :
-
+Depuis le dossier backend, avec l'environnement virtuel activé :
 ```bash
 alembic upgrade head
 ```
+Cette commande applique les migrations disponibles et crée les tables nécessaires dans PostgreSQL.
 
-Cette commande applique les migrations disponibles et crée le schéma de base de données.
+Créer les données initiales
 
-Le script de création d'administrateur nécessite également que la banque `AURORE` existe déjà dans la base.
+Une fois les migrations terminées, exécuter :
+```bash
+python -m scripts.seed_database
+```
+Ce script initialise les données indispensables au fonctionnement de l'application, notamment la banque Banque Aurore, identifiée par le code AURORE.
+
+Le script est idempotent : s'il est exécuté plusieurs fois, il ne crée pas de doublons.
+
+Important : cette étape est nécessaire lors de la première initialisation d'une nouvelle base de données.
 
 ### 5. Configurer Ollama
 
