@@ -163,6 +163,16 @@ Le script est idempotent : s'il est exécuté plusieurs fois, il ne crée pas de
 
 Important : cette étape est nécessaire lors de la première initialisation d'une nouvelle base de données.
 
+Après l'initialisation de la base de données, créer le compte administrateur :
+
+```powershell
+python -m scripts.create_admin
+```
+
+Suivre les instructions pour renseigner l'adresse e-mail et le mot de passe du compte administrateur.
+
+Ce compte permet de se connecter à l'interface de l'application et d'accéder aux fonctionnalités réservées aux administrateurs.
+
 ### 5. Configurer Ollama
 
 Démarrer Ollama, puis télécharger le modèle utilisé par défaut :
