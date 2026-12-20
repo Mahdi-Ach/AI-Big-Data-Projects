@@ -120,6 +120,45 @@ def extract_pdf(file_path: str | Path) -> list[ExtractedPage]:
                     for row in extracted_rows[1:]
                 ]
 
+                # Merge continuation rows when the tariff cell is empty.
+                tariff_index = next(
+                    (
+                        index
+                        for index, header in enumerate(headers)
+                        if header.casefold() == "tarif"
+                    ),
+                    None,
+                )
+
+                if tariff_index is not None:
+                    merged_rows: list[list[str]] = []
+
+                    for row in rows:
+                        has_content = any(cell for cell in row)
+                        has_empty_tariff = (
+                            tariff_index < len(row)
+                            and not row[tariff_index]
+                        )
+
+                        if (
+                            has_content
+                            and has_empty_tariff
+                            and merged_rows
+                            and tariff_index < len(merged_rows[-1])
+                            and merged_rows[-1][tariff_index]
+                        ):
+                            previous_row = merged_rows[-1]
+
+                            for index, cell in enumerate(row):
+                                if cell and index < len(previous_row):
+                                    previous_row[index] = (
+                                        f"{previous_row[index]} {cell}".strip()
+                                    )
+                        else:
+                            merged_rows.append(row)
+
+                    rows = merged_rows
+
                 extracted_tables.append(
                     ExtractedTable(
                         page_number=page_number,

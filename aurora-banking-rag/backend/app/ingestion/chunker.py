@@ -121,7 +121,9 @@ class DocumentChunker:
 
         chunks: list[tuple[str, dict[str, Any]]] = []
 
-        for row in rows:
+        row_section_titles = element.metadata.get("row_section_titles", [])
+
+        for row_index, row in enumerate(rows):
             if not isinstance(row, list):
                 continue
 
@@ -145,6 +147,13 @@ class DocumentChunker:
                 **element.metadata,
                 "rows": [normalized_row.copy()],
             }
+
+            if (
+                isinstance(row_section_titles, list)
+                and row_index < len(row_section_titles)
+                and isinstance(row_section_titles[row_index], str)
+            ):
+                metadata["section_title"] = row_section_titles[row_index]
 
             if self._count_tokens(content) > self.chunk_size:
                 metadata["oversized_row"] = True

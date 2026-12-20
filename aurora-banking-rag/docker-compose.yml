@@ -1,7 +1,6 @@
 ﻿services:
   db:
     image: pgvector/pgvector:pg17
-    container_name: aurora-banking-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}

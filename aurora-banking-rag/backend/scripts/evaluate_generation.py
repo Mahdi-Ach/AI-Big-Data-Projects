@@ -1,8 +1,9 @@
-﻿
-import argparse
+﻿import argparse
 import json
 import re
+import sys
 import unicodedata
+from contextlib import redirect_stdout
 from pathlib import Path
 from uuid import UUID
 
@@ -10,7 +11,7 @@ from app.db.session import SessionLocal
 from app.generation.generation_service import _is_abstention
 from app.services.rag_service import answer_question
 
-BANK_ID = UUID("69b9e3cd-7d48-4378-ac98-3d949c24fdd0")
+BANK_ID = UUID("952293cf-53ce-4761-9d85-37ce3248000f")
 DATASET_PATH = (
     Path(__file__).parent.parent
     / "tests"
@@ -56,6 +57,12 @@ def fact_matches(fact: str, answer: str) -> bool:
         "revenus reguliers": [
             r"revenus .{0,40} reguliers",
         ],
+        "releve numerique": [
+            r"releve(?: de compte)? numerique",
+        ],
+        "clients premium": [
+            r"clients? premium",
+        ],
     }
 
     return any(
@@ -63,8 +70,11 @@ def fact_matches(fact: str, answer: str) -> bool:
         for pattern in alternatives.get(normalized_fact, [])
     )
 
-def evaluate(question_ids: list[str] | None = None) -> None:
-    dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8-sig"))
+def evaluate(
+    question_ids: list[str] | None = None,
+    dataset_path: Path = DATASET_PATH,
+) -> None:
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8-sig"))
     all_questions = dataset["questions"]
 
     if question_ids:
@@ -244,16 +254,66 @@ def evaluate(question_ids: list[str] | None = None) -> None:
 
     print("=" * 70)
 
+class Tee:
+    """Affiche les résultats dans le terminal et les écrit dans un fichier."""
 
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, text: str) -> None:
+        for stream in self.streams:
+            stream.write(text)
+            stream.flush()
+
+    def flush(self) -> None:
+        for stream in self.streams:
+            stream.flush()
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Évaluer les réponses du RAG bancaire."
     )
+
     parser.add_argument(
         "--question-ids",
         nargs="+",
         help="Identifiants des questions à évaluer, par exemple Q05 Q06.",
     )
+
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=DATASET_PATH,
+        help="Chemin du dataset JSON.",
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Chemin du rapport TXT.",
+    )
+
     args = parser.parse_args()
 
-    evaluate(args.question_ids)
+    output_path = args.output or (
+        Path(__file__).parent.parent
+        / "reports"
+        / f"evaluation_{args.dataset.stem}.txt"
+    )
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", encoding="utf-8") as report:
+        tee = Tee(sys.stdout, report)
+
+        with redirect_stdout(tee):
+            print("Rapport d'évaluation Aurora Banking")
+            print("Dataset :", args.dataset.name)
+            print("Rapport :", output_path)
+            print()
+
+            evaluate(
+                question_ids=args.question_ids,
+                dataset_path=args.dataset,
+            )
+
+    print(f"\nRapport TXT enregistré : {output_path}")

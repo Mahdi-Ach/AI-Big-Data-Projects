@@ -314,3 +314,48 @@ def test_extract_compound_tariff_with_text_component() -> None:
             "value_text": "frais de la banque correspondante",
         },
     ]
+
+def test_extract_rejected_cheque_pdf_wording_below_50_eur() -> None:
+    chunk = make_chunk(
+        headers=["Opération", "", "Tarif"],
+        rows=[[
+            "Rejet de chèque pour provision insuffisante "
+            "(montant inférieur à 50 EUR)",
+            "",
+            "30,00 EUR",
+        ]],
+        section_title="5. Incidents de paiement",
+    )
+
+    tariffs = TariffExtractor().extract(chunk)
+
+    assert len(tariffs) == 1
+    assert tariffs[0].amount == Decimal("30.00")
+    assert tariffs[0].conditions["cheque_amount"] == {
+        "operator": "less_than",
+        "amount": "50",
+        "currency": "EUR",
+    }
+
+
+def test_extract_rejected_cheque_pdf_wording_from_50_eur() -> None:
+    chunk = make_chunk(
+        headers=["Opération", "", "Tarif"],
+        rows=[[
+            "Rejet de chèque pour provision insuffisante "
+            "(montant de 50 EUR ou plus)",
+            "",
+            "50,00 EUR",
+        ]],
+        section_title="5. Incidents de paiement",
+    )
+
+    tariffs = TariffExtractor().extract(chunk)
+
+    assert len(tariffs) == 1
+    assert tariffs[0].amount == Decimal("50.00")
+    assert tariffs[0].conditions["cheque_amount"] == {
+        "operator": "greater_than_or_equal",
+        "amount": "50",
+        "currency": "EUR",
+    }

@@ -300,3 +300,45 @@ def test_table_content_preserves_header_value_associations() -> None:
     assert "Tenue de compte (par mois) : 2,00 EUR" in content
     assert "Compte : Compte Essentiel" in content
     assert "Carte incluse : Non" in content
+
+def test_table_tracks_section_changes_inside_rows() -> None:
+    table = ExtractedTable(
+        page_number=2,
+        bbox=(10.0, 50.0, 300.0, 250.0),
+        headers=["Service", "", "Tarif"],
+        rows=[
+            ["Commission d'intervention", "", "8,00 EUR"],
+            ["Rejet de chèque", "", "30,00 EUR"],
+            ["6. Services divers", "", ""],
+            ["Relevé de compte numérique", "", "Gratuit"],
+            ["Clôture de compte", "", "Gratuit"],
+        ],
+    )
+
+    page = ExtractedPage(
+        page_number=2,
+        text="",
+        tables=[table],
+        text_blocks=[
+            ExtractedTextBlock(
+                bbox=(10.0, 10.0, 300.0, 30.0),
+                text="5. Incidents de paiement",
+            ),
+        ],
+    )
+
+    elements = detect_page_structure(page)
+
+    table_element = next(
+        element
+        for element in elements
+        if element.content_type == ContentType.TABLE
+    )
+
+    assert table_element.metadata["row_section_titles"] == [
+        "5. Incidents de paiement",
+        "5. Incidents de paiement",
+        "6. Services divers",
+        "6. Services divers",
+        "6. Services divers",
+    ]

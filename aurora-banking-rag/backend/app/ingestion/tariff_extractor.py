@@ -190,7 +190,8 @@ class TariffExtractor:
                 normalized_row = self._normalize(values[0])
 
                 cheque_threshold = re.search(
-                    r"cheque de moins de (\d+(?:[,.]\d+)?)\s*eur",
+                    r"(?:cheque de moins de|montant inferieur a) "
+                    r"(\d+(?:[,.]\d+)?)\s*eur",
                     normalized_row,
                 )
 
@@ -202,7 +203,8 @@ class TariffExtractor:
                     }
 
                 cheque_threshold = re.search(
-                    r"cheque de (\d+(?:[,.]\d+)?)\s*eur ou plus",
+                    r"(?:cheque de|montant de) "
+                    r"(\d+(?:[,.]\d+)?)\s*eur ou plus",
                     normalized_row,
                 )
 

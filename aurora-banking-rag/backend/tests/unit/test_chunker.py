@@ -314,3 +314,70 @@ def test_splits_table_into_one_chunk_per_row() -> None:
 
     assert "Aurore Infinite (Visa Infinite)" in chunks[1].content
     assert "310 EUR" in chunks[1].content
+
+
+
+def test_assigns_section_title_per_table_row() -> None:
+    chunker = create_chunker(chunk_size=500, chunk_overlap=0)
+
+    element = StructuredElement(
+        page_number=2,
+        content_type=ContentType.TABLE,
+        content="Service | Tarif",
+        metadata={
+            "section_title": "5. Incidents de paiement",
+            "headers": ["Service", "Tarif"],
+            "rows": [
+                ["Rejet de chèque", "30 EUR"],
+                ["6. Services divers", ""],
+                ["Relevé numérique", "Gratuit"],
+            ],
+            "row_section_titles": [
+                "5. Incidents de paiement",
+                "6. Services divers",
+                "6. Services divers",
+            ],
+        },
+    )
+
+    chunks = chunker.chunk_elements([element])
+
+    assert len(chunks) == 3
+    assert chunks[0].metadata["section_title"] == "5. Incidents de paiement"
+    assert chunks[1].metadata["section_title"] == "6. Services divers"
+    assert chunks[2].metadata["section_title"] == "6. Services divers"
+
+def test_preserves_section_changes_inside_table_rows() -> None:
+    chunker = create_chunker(chunk_size=500, chunk_overlap=0)
+
+    element = StructuredElement(
+        page_number=2,
+        content_type=ContentType.TABLE,
+        content="Opération | Tarif",
+        metadata={
+            "section_title": "5. Incidents de paiement",
+            "headers": ["Opération", "", "Tarif"],
+            "rows": [
+                ["Rejet de prélèvement", "", "20 EUR"],
+                ["6. Services divers", "", ""],
+                ["Relevé de compte numérique", "", "Gratuit"],
+            ],
+            "row_section_titles": [
+                "5. Incidents de paiement",
+                "6. Services divers",
+                "6. Services divers",
+            ],
+        },
+    )
+
+    chunks = chunker.chunk_elements([element])
+
+    assert len(chunks) == 3
+    assert [
+        chunk.metadata["section_title"]
+        for chunk in chunks
+    ] == [
+        "5. Incidents de paiement",
+        "6. Services divers",
+        "6. Services divers",
+    ]

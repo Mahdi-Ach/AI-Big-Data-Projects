@@ -257,6 +257,28 @@ def detect_page_structure(
         if section_title is not None:
             metadata["section_title"] = section_title
 
+        # A single PDF table can contain several numbered sections.
+        # Track the active section independently for each row.
+        current_table_section = section_title
+        row_section_titles: list[str | None] = []
+
+        for row in table.rows:
+            first_value = next(
+                (
+                    str(value).strip()
+                    for value in row
+                    if str(value).strip()
+                ),
+                "",
+            )
+
+            if _is_section_heading(first_value):
+                current_table_section = first_value
+
+            row_section_titles.append(current_table_section)
+
+        metadata["row_section_titles"] = row_section_titles
+
         table_element = StructuredElement(
             page_number=page.page_number,
             content_type=ContentType.TABLE,

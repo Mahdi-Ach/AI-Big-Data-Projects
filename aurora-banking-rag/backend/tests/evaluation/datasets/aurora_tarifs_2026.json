@@ -1,0 +1,255 @@
+
+{
+  "dataset": "Aurora Banking Tariffs 2026 Evaluation",
+  "version": "1.0",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "Quel est le tarif mensuel du Compte Essentiel ?",
+      "expected_facts": ["2,00 EUR", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q02",
+      "question": "Combien coûte le Compte Confort par mois ?",
+      "expected_facts": ["6,50 EUR", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q03",
+      "question": "Quel est le tarif mensuel du Compte Premium ?",
+      "expected_facts": ["18,00 EUR", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q04",
+      "question": "Le Compte Jeune est-il gratuit ?",
+      "expected_facts": ["Oui", "0 EUR", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q05",
+      "question": "Quel est le prix annuel de la carte Aurore Débit ?",
+      "expected_facts": ["44 EUR", "par an"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q06",
+      "question": "Combien coûte la carte Aurore Plus par an ?",
+      "expected_facts": ["130 EUR", "par an"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q07",
+      "question": "Quel est le prix annuel de la carte Aurore Infinite ?",
+      "expected_facts": ["310 EUR", "par an"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q08",
+      "question": "Combien coûte la refabrication d'une carte bancaire ?",
+      "expected_facts": ["14 EUR"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q09",
+      "question": "Quel est le tarif d'un relevé de compte papier ?",
+      "expected_facts": ["1,20 EUR", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q10",
+      "question": "Combien coûte un chèque de banque ?",
+      "expected_facts": ["13 EUR"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q11",
+      "question": "Combien de retraits gratuits peut-on effectuer chaque mois dans une autre banque de la zone euro avec le Compte Essentiel ?",
+      "expected_facts": ["3 retraits", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q12",
+      "question": "Après les retraits gratuits, combien coûte chaque retrait supplémentaire avec le Compte Essentiel ?",
+      "expected_facts": ["1,10 EUR", "par retrait supplémentaire"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q13",
+      "question": "Combien de retraits gratuits par mois sont inclus dans le Compte Confort dans une autre banque de la zone euro ?",
+      "expected_facts": ["5 retraits", "par mois"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q14",
+      "question": "Les retraits dans une autre banque de la zone euro sont-ils illimités et gratuits avec Premium ?",
+      "expected_facts": ["Oui", "illimités", "gratuits"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q15",
+      "question": "Quel est le pourcentage de frais sur les paiements par carte hors zone euro avec Essentiel ?",
+      "expected_facts": ["2,20 %"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q16",
+      "question": "Quel est le pourcentage de frais sur les paiements par carte hors zone euro avec Confort ?",
+      "expected_facts": ["2,00 %"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q17",
+      "question": "Combien coûte un retrait hors zone euro avec Essentiel ?",
+      "expected_facts": ["3 EUR", "2,20 %", "du montant"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q18",
+      "question": "Combien coûte un retrait hors zone euro avec Confort ?",
+      "expected_facts": ["3 EUR", "2,00 %", "du montant"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q19",
+      "question": "Quelles sont les conditions pour ouvrir un Compte Premium ?",
+      "expected_facts": ["revenus domiciliés", "3 200 EUR", "par mois", "au moins"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q20",
+      "question": "Qui peut ouvrir un Compte Essentiel ?",
+      "expected_facts": ["personne majeure", "résidente fiscale en France"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q21",
+      "question": "Quelles sont les conditions d'âge pour bénéficier du Compte Jeune ?",
+      "expected_facts": ["entre 18 et 25 ans", "inclus"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q22",
+      "question": "Qui peut obtenir une carte Aurore Infinite ?",
+      "expected_facts": ["clients Premium", "75 000 EUR", "patrimoine confié"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q23",
+      "question": "La carte Aurore Infinite peut-elle être obtenue sans être client Premium ?",
+      "expected_facts": [
+        "Non",
+        "clients Premium"
+      ],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q24",
+      "question": "Quel type de débit est proposé pour la carte Aurore Plus ?",
+      "expected_facts": ["débit immédiat", "débit différé"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q25",
+      "question": "Un client Premium paie-t-il des frais pour un virement international hors SEPA ?",
+      "expected_facts": ["9 EUR", "frais de la banque correspondante"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q26",
+      "question": "Combien coûte un virement international hors SEPA pour un client Essentiel ?",
+      "expected_facts": ["19 EUR", "frais de la banque correspondante"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q27",
+      "question": "Quels sont les tarifs des virements SEPA classiques et instantanés en ligne pour les trois comptes ?",
+      "expected_facts": ["Gratuit", "Essentiel", "Confort", "Premium"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q28",
+      "question": "Quels sont les frais de rejet d'un chèque pour provision insuffisante selon son montant ?",
+      "expected_facts": ["30 EUR", "inférieur à 50 EUR", "50 EUR", "supérieur ou égal à 50 EUR"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q29",
+      "question": "Quel est le plafond mensuel des commissions d'intervention pour un client en situation de fragilité financière ?",
+      "expected_facts": ["20 EUR", "par mois", "client en situation de fragilité financière"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q30",
+      "question": "Quels services divers sont gratuits chez Banque Aurore ?",
+      "expected_facts": ["relevé numérique", "opposition sur carte", "clôture de compte", "mobilité bancaire"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q31",
+      "question": "Combien coûte un virement international hors SEPA pour un client Premium, frais de banque correspondante inclus ?",
+      "expected_facts": ["9 EUR", "frais de la banque correspondante", "montant non précisé"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q32",
+      "question": "Combien coûte le cinquième retrait dans une autre banque de la zone euro avec Essentiel au cours du mois ?",
+      "expected_facts": ["1,10 EUR", "par retrait supplémentaire"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q33",
+      "question": "Quel est le tarif mensuel d'un Compte Premium pour un client qui domicilie seulement 2 500 EUR de revenus ?",
+      "expected_facts": ["condition de 3 200 EUR", "non satisfaite", "2 500 EUR", "aucune dérogation précisée"],
+      "expected_sources": [{"document_title": "tarif 2026", "version_number": 1}],
+      "should_abstain": false
+    },
+    {
+      "id": "Q34",
+      "question": "Quel est le taux d'intérêt du livret d'épargne Banque Aurore en 2026 ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q35",
+      "question": "Quel est le montant maximum d'un virement SEPA instantané ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    }
+  ]
+}
