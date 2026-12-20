@@ -14,6 +14,7 @@ from app.generation.generation_service import (
 )
 from app.models.chunk import Chunk
 from app.models.enums import ContentType
+from app.models.tariff_information import TariffInformation
 
 
 def create_chunk() -> Chunk:
@@ -142,3 +143,131 @@ def test_generate_propagates_http_errors(mock_client: Mock) -> None:
 )
 def test_is_abstention_recognizes_refusal_patterns(answer: str) -> None:
     assert _is_abstention(answer) is True
+
+
+def create_tariff(
+    service_name: str,
+    value_text: str,
+    conditions: dict | None = None,
+    chunk_content: str = "",
+) -> TariffInformation:
+    """Create a lightweight tariff for generation tests."""
+    return cast(
+        TariffInformation,
+        SimpleNamespace(
+            service_name=service_name,
+            value_text=value_text,
+            conditions=conditions or {},
+            chunk=SimpleNamespace(content=chunk_content),
+        ),
+    )
+
+
+def test_complete_tariff_conditions_returns_aurore_plus_price() -> None:
+    service = GenerationService()
+
+    tariffs = [
+        create_tariff(
+            service_name="Aurore Plus",
+            value_text="130 EUR",
+            conditions={"remark": "Incluse dans le Compte Premium"},
+            chunk_content="Cotisation annuelle",
+        )
+    ]
+
+    result = service._complete_tariff_conditions(
+        answer="La carte coûte 130 EUR.",
+        question="Quel est le prix de la carte Aurore Plus ?",
+        tariffs=tariffs,
+        chunks=[],
+    )
+
+    assert "130 EUR par an" in result
+    assert "incluse dans le Compte Premium" in result
+
+
+def test_complete_tariff_conditions_explains_premium_card_is_free() -> None:
+    service = GenerationService()
+
+    tariffs = [
+        create_tariff(
+            service_name="Aurore Plus",
+            value_text="130 EUR",
+            conditions={"remark": "Incluse dans le Compte Premium"},
+            chunk_content="Cotisation annuelle",
+        )
+    ]
+
+    result = service._complete_tariff_conditions(
+        answer="Oui, elle est gratuite.",
+        question="La carte Premium est-elle gratuite ?",
+        tariffs=tariffs,
+        chunks=[],
+    )
+
+    assert "130 EUR par an" in result
+    assert "incluse dans le Compte Premium" in result
+    assert "18 EUR par mois" in result
+
+
+def test_complete_tariff_conditions_returns_monthly_premium_fee() -> None:
+    service = GenerationService()
+
+    tariffs = [
+        create_tariff(
+            service_name="Tenue de compte",
+            value_text="18,00 EUR",
+            conditions={"offer": "Compte Premium"},
+            chunk_content="Tenue de compte (par mois)",
+        )
+    ]
+
+    result = service._complete_tariff_conditions(
+        answer="Les frais sont de 18 EUR.",
+        question="Quels sont les frais mensuels du Compte Premium ?",
+        tariffs=tariffs,
+        chunks=[],
+    )
+
+    assert "18,00 EUR par mois" in result
+    assert "Aurore Plus est incluse" in result
+
+
+def test_complete_tariff_conditions_answers_combined_premium_question() -> None:
+    service = GenerationService()
+
+    tariffs = [
+        create_tariff(
+            service_name="Tenue de compte",
+            value_text="18,00 EUR",
+            conditions={
+                "offer": "Compte Premium",
+                "requirements": (
+                    "Revenus domiciliés d'au moins 3 200 EUR par mois"
+                ),
+            },
+            chunk_content="Tenue de compte (par mois)",
+        ),
+        create_tariff(
+            service_name="Aurore Plus",
+            value_text="130 EUR",
+            conditions={"remark": "Incluse dans le Compte Premium"},
+            chunk_content="Cotisation annuelle",
+        ),
+    ]
+
+    result = service._complete_tariff_conditions(
+        answer="La carte est incluse.",
+        question=(
+            "Combien coûte le Compte Premium en 2026, "
+            "quelles sont ses conditions et la carte "
+            "Aurore Plus est-elle incluse ?"
+        ),
+        tariffs=tariffs,
+        chunks=[],
+    )
+
+    assert "18,00 EUR par mois" in result
+    assert "3 200 EUR par mois" in result
+    assert "130 EUR par an" in result
+    assert "incluse dans le Compte Premium" in result

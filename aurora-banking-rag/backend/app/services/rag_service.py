@@ -238,7 +238,6 @@ def answer_question(
         selected_tariffs = retrieve_relevant_tariffs(
             db=db,
             bank_id=bank_id,
-            chunk_ids=[chunk.id for chunk in selected_chunks],
             as_of=as_of,
             period_start=period_start,
             period_end=period_end,

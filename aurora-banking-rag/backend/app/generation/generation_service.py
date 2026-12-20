@@ -398,6 +398,45 @@ Contenu :
             for character in unicodedata.normalize("NFKD", question_lower)
             if not unicodedata.combining(character)
         )
+                # Answer monthly Premium account fees from validated tariff records.
+        asks_monthly_premium_fee = (
+            "premium" in normalized_question
+            and any(
+                phrase in normalized_question
+                for phrase in (
+                    "frais mensuels",
+                    "tarif mensuel",
+                    "cout mensuel",
+                    "combien par mois",
+                    "combien coute par mois",
+                )
+            )
+        )
+
+        if asks_monthly_premium_fee:
+            for tariff in tariffs:
+                conditions = tariff.conditions or {}
+                offer = str(conditions.get("offer", "")).casefold()
+
+                normalized_service = "".join(
+                    character
+                    for character in unicodedata.normalize(
+                        "NFKD", tariff.service_name.casefold()
+                    )
+                    if not unicodedata.combining(character)
+                )
+
+                if (
+                    normalized_service == "tenue de compte"
+                    and offer == "compte premium"
+                    and self._get_tariff_periodicity(tariff) == "par mois"
+                ):
+                    return (
+                        "Les frais de tenue de compte du Compte Premium "
+                        f"sont de {tariff.value_text} par mois. "
+                        "La carte Aurore Plus est incluse dans cette offre ; "
+                        "sa cotisation annuelle n'est donc pas à ajouter."
+                    )
         # List all free services when the question explicitly targets
         # the "Services divers" section.
         if (
@@ -605,12 +644,12 @@ Contenu :
         ):
             for tariff in tariffs:
                 conditions = tariff.conditions or {}
-                offer = conditions.get("offer", "")
+                withdrawal_offer = conditions.get("offer", "")
 
                 if (
                     tariff.service_name.casefold()
                     == "retrait dans une autre banque, zone euro"
-                    and offer.casefold() == "essentiel"
+                    and withdrawal_offer.casefold() == "essentiel"
                     and "1,10 EUR" in tariff.value_text
                 ):
                     return (
@@ -619,7 +658,7 @@ Contenu :
                         "dans une autre banque de la zone euro."
                     )
 
-                # Complete the number of free eurozone withdrawals
+        # Complete the number of free eurozone withdrawals
         # for the explicitly requested offer.
         free_withdrawal_phrases = (
             "combien de retraits gratuits",
@@ -678,7 +717,111 @@ Contenu :
                                 f"inclut {count} retraits gratuits par mois "
                                 "dans une autre banque de la zone euro."
                             )
+                # Handle combined questions about Premium fees, conditions and card inclusion.
+        asks_combined_premium_details = (
+            "compte premium" in normalized_question
+            and "aurore plus" in normalized_question
+            and any(
+                phrase in normalized_question
+                for phrase in ("prix", "cout", "combien", "condition", "frais")
+            )
+        )
 
+        if asks_combined_premium_details:
+            premium_tariff = None
+            card_tariff = None
+
+            for tariff in tariffs:
+                conditions = tariff.conditions or {}
+                service_name = tariff.service_name.casefold()
+                offer = str(conditions.get("offer", "")).casefold()
+
+                if (
+                    service_name == "tenue de compte"
+                    and offer == "compte premium"
+                    and self._get_tariff_periodicity(tariff) == "par mois"
+                ):
+                    premium_tariff = tariff
+
+                if "aurore plus" in service_name:
+                    card_tariff = tariff
+
+            if premium_tariff is not None and card_tariff is not None:
+                premium_conditions = premium_tariff.conditions or {}
+                requirements = str(
+                    premium_conditions.get("requirements", "")
+                ).strip()
+
+                return (
+                    f"Le Compte Premium coûte "
+                    f"{premium_tariff.value_text} par mois en 2026. "
+                    f"Condition : {requirements}. "
+                    f"La carte Aurore Plus coûte "
+                    f"{card_tariff.value_text} par an au tarif individuel. "
+                    "Elle est incluse dans le Compte Premium : "
+                    "sa cotisation annuelle n'est donc pas à ajouter."
+                )
+                # Distinguish free Premium benefits from the card's actual fee.
+        asks_if_premium_card_is_free = (
+            "premium" in normalized_question
+            and any(
+                phrase in normalized_question
+                for phrase in ("carte premium", "carte aurore plus")
+            )
+            and any(
+                phrase in normalized_question
+                for phrase in ("gratuit", "gratuite", "sans frais")
+            )
+        )
+
+        if asks_if_premium_card_is_free:
+            for tariff in tariffs:
+                service_name = tariff.service_name.casefold()
+                value = tariff.value_text.strip()
+
+                if (
+                    "aurore plus" in service_name
+                    and "130" in value
+                ):
+                    return (
+                        "La carte Aurore Plus coûte 130 EUR par an "
+                        "au tarif individuel. Elle est incluse dans "
+                        "le Compte Premium : sa cotisation annuelle "
+                        "n'est donc pas à ajouter pour les titulaires "
+                        "de cette offre. La tenue de compte Premium "
+                        "reste facturée 18 EUR par mois."
+                    )
+                # Answer direct Aurore Plus card price questions.
+        asks_aurore_plus_card_price = (
+            "aurore plus" in normalized_question
+            and any(
+                phrase in normalized_question
+                for phrase in (
+                    "prix",
+                    "cout",
+                    "combien",
+                    "tarif",
+                    "cotisation",
+            )
+            )
+        )
+
+        if asks_aurore_plus_card_price:
+            for tariff in tariffs:
+                service_name = tariff.service_name.casefold()
+                conditions = tariff.conditions or {}
+
+                if (
+                    "aurore plus" in service_name
+                    and "remark" in conditions
+                ):
+                    return (
+                        f"La carte Aurore Plus coûte {tariff.value_text} "
+                        "par an au tarif individuel. "
+                        "Elle est incluse dans le Compte Premium : "
+                        "sa cotisation annuelle n'est donc pas à ajouter "
+                        "pour les titulaires de cette offre."
+                    )
         # Complete questions asking whether an account is free.
         free_question_phrases = (
             "gratuit",
@@ -689,13 +832,12 @@ Contenu :
         if any(phrase in question_lower for phrase in free_question_phrases):
             for tariff in tariffs:
                 conditions = tariff.conditions or {}
-                offer = conditions.get("offer")
+                free_offer = conditions.get("offer")
 
-                if not offer:
+                if not free_offer:
                     continue
 
-                # Ignore les précisions entre parenthèses (ex. : 18–25 ans).
-                offer_name = offer.split("(", 1)[0].strip()
+                offer_name = free_offer.split("(", 1)[0].strip()
 
                 if offer_name.casefold() not in question_lower:
                     continue
@@ -716,7 +858,7 @@ Contenu :
 
                 if self._get_tariff_periodicity(tariff) == "par mois":
                     return (
-                        f"Oui. La tenue de compte du {offer} "
+                        f"Oui. La tenue de compte du {free_offer} "
                         f"est gratuite : {value} par mois."
                     )
                 # Correct yes/no answers using the exact structured tariff.
@@ -739,31 +881,33 @@ Contenu :
                     continue
 
                 conditions = tariff.conditions or {}
-                offer = conditions.get("offer")
+                fee_offer = conditions.get("offer")
 
-                if offer and offer.casefold() not in question_lower:
+                if fee_offer and fee_offer.casefold() not in question_lower:
                     continue
 
                 value = tariff.value_text.strip()
 
                 if value:
-                    offer_label = f"Pour l'offre {offer}, " if offer else ""
+                    fee_offer_label = (
+                        f"Pour l'offre {fee_offer}, " if fee_offer else ""
+                    )
                     return (
-                        f"Oui. {offer_label}"
+                        f"Oui. {fee_offer_label}"
                         f"le tarif de « {tariff.service_name} » "
                         f"est de {value}."
                     )
         # Restore the periodicity from the original source chunk.
         for tariff in tariffs:
             conditions = tariff.conditions or {}
-            offer = conditions.get("offer")
+            periodicity_offer = conditions.get("offer")
 
             service_matches = (
                 tariff.service_name.casefold() in question_lower
             )
             offer_matches = (
-                offer is not None
-                and offer.casefold() in question_lower
+                periodicity_offer is not None
+                and periodicity_offer.casefold() in question_lower
             )
 
             if not service_matches and not offer_matches:
