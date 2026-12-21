@@ -1,0 +1,473 @@
+{
+  "dataset": "Aurora Banking - Evaluation Crédit Immobilier",
+  "version": "1.0",
+  "questions": [
+    {
+      "id": "Q11",
+      "question": "Qu'est-ce qu'un crédit immobilier ?",
+      "expected_facts": [
+        "financement",
+        "achat",
+        "construction",
+        "bien immobilier"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q12",
+      "question": "À quoi sert un crédit immobilier ?",
+      "expected_facts": [
+        "financer un projet immobilier",
+        "fonds nécessaires",
+        "remboursement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q13",
+      "question": "Qui peut demander un crédit immobilier ?",
+      "expected_facts": [
+        "personne majeure",
+        "revenus",
+        "charges",
+        "capacité de remboursement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q14",
+      "question": "Quels projets peuvent être financés par un crédit immobilier ?",
+      "expected_facts": [
+        "résidence principale",
+        "résidence secondaire",
+        "location",
+        "construction"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q15",
+      "question": "Quelles sont les conditions générales pour obtenir un crédit immobilier ?",
+      "expected_facts": [
+        "situation financière stable",
+        "revenus réguliers",
+        "capacité de remboursement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q16",
+      "question": "Faut-il avoir un CDI pour obtenir un crédit immobilier ?",
+      "expected_facts": [
+        "sans CDI",
+        "régularité des revenus",
+        "stabilité professionnelle"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q17",
+      "question": "Peut-on obtenir un crédit immobilier avec un CDD ?",
+      "expected_facts": [
+        "demande possible",
+        "stabilité des revenus",
+        "historique professionnel",
+        "capacité de remboursement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q18",
+      "question": "Pourquoi la banque vérifie-t-elle les crédits déjà souscrits par l'emprunteur ?",
+      "expected_facts": [
+        "mensualités restantes",
+        "charges financières",
+        "capacité de remboursement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q19",
+      "question": "Qu'est-ce que la capacité d'emprunt ?",
+      "expected_facts": [
+        "montant qu'une personne peut emprunter",
+        "revenus",
+        "charges",
+        "engagements financiers"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q20",
+      "question": "Quels éléments sont utilisés pour calculer la capacité d'emprunt ?",
+      "expected_facts": [
+        "revenus réguliers",
+        "charges mensuelles",
+        "crédits existants",
+        "durée souhaitée"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q21",
+      "question": "Qu'est-ce que le taux d'endettement ?",
+      "expected_facts": [
+        "part des revenus",
+        "remboursement des crédits",
+        "charges"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q22",
+      "question": "Les revenus du conjoint peuvent-ils être pris en compte dans un crédit immobilier ?",
+      "expected_facts": [
+        "deux personnes empruntent ensemble",
+        "revenus",
+        "charges respectifs"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q23",
+      "question": "La banque peut-elle prendre en compte les revenus locatifs ?",
+      "expected_facts": [
+        "partie des revenus locatifs",
+        "critères d'évaluation",
+        "nature du projet"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q24",
+      "question": "Qu'est-ce que l'apport personnel dans un crédit immobilier ?",
+      "expected_facts": [
+        "somme d'argent",
+        "investie par l'emprunteur",
+        "projet immobilier",
+        "épargne"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q25",
+      "question": "L'apport personnel est-il obligatoire pour obtenir un crédit immobilier ?",
+      "expected_facts": [
+        "pas systématiquement obligatoire",
+        "absence",
+        "conditions de financement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q26",
+      "question": "De quels facteurs dépend la durée d'un crédit immobilier ?",
+      "expected_facts": [
+        "montant emprunté",
+        "capacité de remboursement",
+        "profil de l'emprunteur"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q27",
+      "question": "Peut-on obtenir un crédit immobilier sur 20 ans ?",
+      "expected_facts": [
+        "20 ans",
+        "acceptation du dossier",
+        "conditions de financement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q28",
+      "question": "Que comprend une mensualité de crédit immobilier ?",
+      "expected_facts": [
+        "partie du capital emprunté",
+        "intérêts",
+        "mensualité"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q29",
+      "question": "Peut-on rembourser un crédit immobilier avant la fin du contrat ?",
+      "expected_facts": [
+        "remboursement anticipé",
+        "total ou partiel",
+        "indemnités éventuelles"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q30",
+      "question": "Pourquoi la banque demande-t-elle une garantie pour un crédit immobilier ?",
+      "expected_facts": [
+        "sécuriser le financement",
+        "difficulté de remboursement",
+        "protection de la banque"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q31",
+      "question": "Quelles garanties peuvent être demandées par la banque ?",
+      "expected_facts": [
+        "hypothèque",
+        "cautionnement",
+        "organisme spécialisé"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q32",
+      "question": "Qu'est-ce que l'assurance emprunteur ?",
+      "expected_facts": [
+        "prise en charge",
+        "échéances",
+        "capital restant dû",
+        "événements couverts"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q33",
+      "question": "Qu'est-ce que le taux nominal d'un crédit immobilier ?",
+      "expected_facts": [
+        "taux d'intérêt",
+        "calculer les intérêts",
+        "frais liés au financement"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q34",
+      "question": "Que signifie TAEG dans un crédit immobilier ?",
+      "expected_facts": [
+        "taux annuel effectif global",
+        "coût annuel total",
+        "intérêts",
+        "frais obligatoires"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q35",
+      "question": "Pourquoi le taux d'intérêt d'un crédit immobilier peut-il varier selon les emprunteurs ?",
+      "expected_facts": [
+        "profil de l'emprunteur",
+        "montant demandé",
+        "durée du financement",
+        "garanties",
+        "conditions du marché"
+      ],
+      "expected_sources": [
+        {
+          "document_title": "Credit",
+          "version_number": 1
+        }
+      ],
+      "should_abstain": false
+    },
+    {
+      "id": "Q36",
+      "question": "Quel est le taux fixe exact proposé par Banque Aurore sur 20 ans ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q37",
+      "question": "Quel est le taux d'endettement maximal autorisé par Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q38",
+      "question": "Quel est le montant maximal qu'un client peut emprunter auprès de Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q39",
+      "question": "Quelle est la durée maximale de remboursement proposée par Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q40",
+      "question": "Quels sont les frais de dossier exacts du crédit immobilier chez Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q41",
+      "question": "Quel est le montant exact de l'assurance emprunteur chez Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q42",
+      "question": "Quelle est la mensualité exacte pour un emprunt de 200 000 euros sur 20 ans chez Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    },
+    {
+      "id": "Q43",
+      "question": "Quel est le délai exact de traitement d'une demande de crédit immobilier chez Banque Aurore ?",
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_abstain": true
+    }
+  ]
+}

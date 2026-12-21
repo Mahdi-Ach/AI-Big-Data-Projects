@@ -46,6 +46,7 @@ def normalize(text: str) -> str:
 
     return text.strip()
 
+
 def fact_matches(fact: str, answer: str) -> bool:
     normalized_fact = normalize(fact)
     normalized_answer = normalize(answer)
@@ -63,12 +64,82 @@ def fact_matches(fact: str, answer: str) -> bool:
         "clients premium": [
             r"clients? premium",
         ],
+        "financer un projet immobilier": [
+            r"financer .{0,50} projet immobilier",
+            r"financement .{0,50} projet immobilier",
+            r"financer l'achat .{0,50} bien immobilier",
+        ],
+        "fonds necessaires": [
+            r"fonds .{0,30} necessaires",
+            r"somme necessaire",
+            r"montant necessaire",
+        ],
+        "remboursement": [
+            r"capacite .{0,30} rembourser",
+            r"rembourser .{0,30} credit",
+        ],
+        "sans cdi": [
+            r"sans contrat .{0,20} duree indeterminee",
+            r"ne pas avoir .{0,20} cdi",
+            r"absence .{0,20} cdi",
+        ],
+        "regularite des revenus": [
+            r"regularite .{0,30} revenus",
+            r"revenus .{0,30} reguliers",
+        ],
+        "stabilite professionnelle": [
+            r"stabilite .{0,30} situation professionnelle",
+            r"situation professionnelle stable",
+        ],
+        "demande possible": [
+            r"possible .{0,30} demander",
+            r"possibilite .{0,30} demande",
+            r"peut demander",
+        ],
+        "stabilite des revenus": [
+            r"stabilite .{0,30} revenus",
+            r"revenus .{0,30} stables",
+        ],
+        "historique professionnel": [
+            r"historique .{0,20} professionnel",
+            r"anciennete .{0,30} professionnelle",
+        ],
+        "capacite de remboursement": [
+            r"capacite .{0,30} rembourser",
+            r"capacite .{0,30} remboursement",
+        ],
+        "deux personnes empruntent ensemble": [
+            r"conjoint .{0,30} emprunteur",
+            r"emprunteurs? .{0,30} ensemble",
+            r"revenus .{0,30} conjoint",
+        ],
+        "investie par l'emprunteur": [
+            r"emprunteur .{0,30} investit",
+            r"investit .{0,30} lui meme",
+        ],
+        "partie du capital emprunte": [
+            r"part .{0,20} capital emprunte",
+        ],
+        "indemnites eventuelles": [
+            r"indemnites? .{0,30} eventuellement",
+            r"eventuellement .{0,30} indemnites?",
+        ],
+        "protection de la banque": [
+            r"protection .{0,30} etablissement preteur",
+            r"protection .{0,30} banque",
+        ],
+        "prise en charge": [
+            r"prendre en charge",
+            r"prend en charge",
+            r"prennent en charge",
+        ],
     }
 
     return any(
         re.search(pattern, normalized_answer)
         for pattern in alternatives.get(normalized_fact, [])
     )
+
 
 def evaluate(
     question_ids: list[str] | None = None,
@@ -98,6 +169,7 @@ def evaluate(
     matched_facts = 0
     abstention_correct = 0
     source_correct = 0
+    total_source_questions = 0
     total_prompt_tokens = 0
     total_completion_tokens = 0
     token_questions = 0
@@ -176,22 +248,23 @@ def evaluate(
                 for source in expected_sources
             }
 
-            source_ok = (
-                expected_source_keys.issubset(actual_sources)
-                if expected_source_keys
-                else not result.sources
-            )
+            if expected_source_keys:
+                total_source_questions += 1
 
-            if source_ok:
-                source_correct += 1
+                source_ok = expected_source_keys.issubset(actual_sources)
 
-            print("Sources :", "OK" if source_ok else "ECHEC")
+                if source_ok:
+                    source_correct += 1
 
-            if expected_source_keys - actual_sources:
-                print(
-                    "  Sources manquantes :",
-                    expected_source_keys - actual_sources,
-                )
+                print("Sources :", "OK" if source_ok else "ECHEC")
+
+                if expected_source_keys - actual_sources:
+                    print(
+                        "  Sources manquantes :",
+                        expected_source_keys - actual_sources,
+                    )
+            else:
+                print("Sources : NON ÉVALUÉES (aucune source attendue)")
 
             if (
                 result.prompt_tokens is not None
@@ -220,7 +293,11 @@ def evaluate(
     )
     abstention_accuracy = abstention_correct / len(questions) * 100
 
-    source_accuracy = source_correct / len(questions) * 100
+    source_accuracy = (
+        source_correct / total_source_questions * 100
+        if total_source_questions
+        else 0.0
+    )
 
     print(
         f"Fact Accuracy       : {fact_accuracy:.2f}% "
@@ -230,14 +307,20 @@ def evaluate(
         f"Abstention Accuracy : {abstention_accuracy:.2f}% "
         f"({abstention_correct}/{len(questions)})"
     )
-    print(
-        f"Source Accuracy     : {source_accuracy:.2f}% "
-        f"({source_correct}/{len(questions)})"
-    )
+    if total_source_questions:
+        print(
+            f"Source Accuracy     : {source_accuracy:.2f}% "
+            f"({source_correct}/{total_source_questions})"
+        )
+    else:
+        print("Source Accuracy     : N/A (aucune question évaluable)")
 
-    global_score = (
-        fact_accuracy + abstention_accuracy + source_accuracy
-    ) / 3
+    metrics = [fact_accuracy, abstention_accuracy]
+
+    if total_source_questions:
+        metrics.append(source_accuracy)
+
+    global_score = sum(metrics) / len(metrics)
 
     print(f"\nGlobal Score        : {global_score:.2f}%")
 

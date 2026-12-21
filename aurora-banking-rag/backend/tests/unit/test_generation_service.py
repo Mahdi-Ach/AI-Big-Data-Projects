@@ -139,6 +139,12 @@ def test_generate_propagates_http_errors(mock_client: Mock) -> None:
         "Je ne dispose pas des informations necessaires pour repondre.",
         "Il n'y a pas de donnees sur ce sujet dans les sources fournies.",
         "Je ne trouve pas cette information dans les documents bancaires disponibles.",
+        "La durée maximale n'est pas explicitement indiquée dans les documents.",
+        "Il n'y a pas de tarifs ou de montants d'emprunt mentionnés.",
+        "Les informations sur les frais de dossier ne sont pas fournies.",
+        "La mensualité exacte n'a pas été trouvée dans les informations fournies.",
+        "Le délai exact de traitement ne figure pas dans les documents.",
+        "Aucune tarification spécifique n'est disponible dans les documents.",
     ],
 )
 def test_is_abstention_recognizes_refusal_patterns(answer: str) -> None:
